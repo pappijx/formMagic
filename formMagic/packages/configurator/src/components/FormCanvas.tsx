@@ -83,7 +83,7 @@ export function FormCanvas({
           ) : (
             <SortableContext
               items={form.fields.map((field) => field.id)}
-              strategy={rectSwappingStrategy}
+              strategy={verticalListSortingStrategy}
             >
               {form.fields.map((field) => (
                 <SortableField

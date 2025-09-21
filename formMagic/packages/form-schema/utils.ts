@@ -65,12 +65,19 @@ export function createNewField(type: FieldType, path: number[] = [], parentId?: 
   } as FormField;
 
   if (form) {
-    // Use path-based parent lookup for accessKey generation
+    // Build parent chain from path for accessKey generation
+    const parentChain: FormField[] = [];
     if (fieldPath.length > 1) {
-      const parentPath = fieldPath.slice(0, -1);
-      parentContainer = getFieldByPath(form.fields, parentPath);
+      // Walk up the path to build parent chain
+      for (let i = 0; i < fieldPath.length - 1; i++) {
+        const parentPath = fieldPath.slice(0, i + 1);
+        const parent = getFieldByPath(form.fields, parentPath);
+        if (parent) {
+          parentChain.push(parent);
+        }
+      }
     }
-    field.accessKey = generateAccessKey(form, field, parentContainer);
+    field.accessKey = generateAccessKey(form, field, parentChain);
   }
   
   return field;
@@ -114,6 +121,14 @@ export function addFieldToFormAtIndex(form: FormSchema, field: FormField, index?
 
 // Remove field by path
 export function removeFieldByPath(form: FormSchema, fieldPath: number[]): FormSchema {
+  const updateFieldPaths = (fields: FormField[], basePath: number[] = []): FormField[] => {
+    return fields.map((field, index) => ({
+      ...field,
+      path: [...basePath, index],
+      children: field.children ? updateFieldPaths(field.children, [...basePath, index]) : undefined,
+    }));
+  };
+
   const fields = [...form.fields];
   
   if (fieldPath.length === 1) {
@@ -129,9 +144,12 @@ export function removeFieldByPath(form: FormSchema, fieldPath: number[]): FormSc
     target.splice(fieldPath[fieldPath.length - 1], 1);
   }
   
+  // Update all field paths after removal
+  const updatedFields = updateFieldPaths(fields);
+  
   return {
     ...form,
-    fields,
+    fields: updatedFields,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -142,28 +160,33 @@ export function removeFieldFromForm(form: FormSchema, fieldId: string): FormSche
   return fieldPath ? removeFieldByPath(form, fieldPath) : form;
 }
 
-// Update field in form
-export function updateFieldInForm(form: FormSchema, fieldId: string, updates: Partial<FormField>): FormSchema {
-  const updateFieldRecursive = (fields: FormField[]): FormField[] => {
-    return fields.map(field => {
-      if (field.id === fieldId) {
-        return { ...field, ...updates };
-      }
-      
-      if (field.children) {
+// Update field by path
+export function updateFieldByPath(form: FormSchema, fieldPath: number[], updates: Partial<FormField>): FormSchema {
+  const updateAtPath = (fields: FormField[], path: number[], currentDepth: number = 0): FormField[] => {
+    if (currentDepth === path.length - 1) {
+      // We're at the target field level
+      const targetIndex = path[currentDepth];
+      return fields.map((field, index) => 
+        index === targetIndex ? { ...field, ...updates } : field
+      );
+    }
+    
+    // Navigate deeper
+    const currentIndex = path[currentDepth];
+    return fields.map((field, index) => {
+      if (index === currentIndex && field.children) {
         return {
           ...field,
-          children: updateFieldRecursive(field.children)
+          children: updateAtPath(field.children, path, currentDepth + 1)
         };
       }
-      
       return field;
     });
   };
 
   return {
     ...form,
-    fields: updateFieldRecursive(form.fields),
+    fields: updateAtPath(form.fields, fieldPath, 0),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -182,6 +205,42 @@ export function reorderFields(form: FormSchema, fromIndex: number, toIndex: numb
   return {
     ...form,
     fields: updatedFields,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+// Reorder fields by path (for container children)
+export function reorderFieldsByPath(form: FormSchema, containerPath: number[], fromIndex: number, toIndex: number): FormSchema {
+  const updateAtPath = (fields: FormField[], path: number[], currentDepth: number = 0): FormField[] => {
+    if (currentDepth === path.length) {
+      // We're at the target container level - reorder its children
+      const reorderedFields = [...fields];
+      const [movedField] = reorderedFields.splice(fromIndex, 1);
+      reorderedFields.splice(toIndex, 0, movedField);
+      
+      // Update paths for reordered children
+      return reorderedFields.map((field, index) => ({
+        ...field,
+        path: [...path, index]
+      }));
+    }
+    
+    // Navigate deeper
+    const currentIndex = path[currentDepth];
+    return fields.map((field, index) => {
+      if (index === currentIndex && field.children) {
+        return {
+          ...field,
+          children: updateAtPath(field.children, path, currentDepth + 1)
+        };
+      }
+      return field;
+    });
+  };
+
+  return {
+    ...form,
+    fields: updateAtPath(form.fields, containerPath, 0),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -222,20 +281,21 @@ export function getFieldByPath(fields: FormField[], path: number[]): FormField |
 }
 
 // Generate access key
-export function generateAccessKey(form: FormSchema, field: FormField, parentContainer?: FormField): string {
-  if (parentContainer && parentContainer.isComponent) {
-    return `${form.name}.${parentContainer.name}.${field.name}`;
-  }
-  return `${form.name}.${field.name}`;
+export function generateAccessKey(form: FormSchema, field: FormField, parentChain: FormField[] = []): string {
+  // Build the access key from form name + component parents + field name
+  const componentParents = parentChain.filter(parent => parent.isComponent);
+  const parentNames = componentParents.map(parent => parent.name);
+  
+  return [form.name, ...parentNames, field.name].join('.');
 }
 
 // Update all field access keys
 export function updateAllFieldAccessKeys(form: FormSchema): FormSchema {
-  const updateKeys = (fields: FormField[], parentContainer?: FormField): FormField[] => {
+  const updateKeys = (fields: FormField[], parentChain: FormField[] = []): FormField[] => {
     return fields.map(field => ({
       ...field,
-      accessKey: generateAccessKey(form, field, parentContainer),
-      children: field.children ? updateKeys(field.children, field) : undefined,
+      accessKey: generateAccessKey(form, field, parentChain),
+      children: field.children ? updateKeys(field.children, [...parentChain, field]) : undefined,
     }));
   };
 

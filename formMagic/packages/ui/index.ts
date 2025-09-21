@@ -34,6 +34,12 @@ export {
 } from "./src/components/ui/popover";
 export { Switch } from "./src/components/ui/switch";
 export { RadioGroup, RadioGroupItem } from "./src/components/ui/radio-group";
+export {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "./src/components/ui/accordion";
 
 // Export utility functions
 export { cn } from "./src/lib/utils";

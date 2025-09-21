@@ -43,7 +43,9 @@ export function FormBuilder() {
     label: string;
     icon: string;
   } | null>(null);
-  const [draggedItemType, setDraggedItemType] = useState<'new-field' | 'existing-field' | null>(null);
+  const [draggedItemType, setDraggedItemType] = useState<
+    "new-field" | "existing-field" | null
+  >(null);
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
   const [rightPanelCollapsed, setRightPanelCollapsed] = useState(false);
 
@@ -56,10 +58,14 @@ export function FormBuilder() {
     updateField,
     removeField,
     reorderFields,
+    reorderFieldsByPath,
   } = useBuilderStore();
 
-  // Helper function to find field by ID recursively
-  const findFieldById = (fields: FormField[], targetId: string): FormField | null => {
+  // Helper function to find field by ID recursively (still needed for container drops)
+  const findFieldById = (
+    fields: FormField[],
+    targetId: string
+  ): FormField | null => {
     for (const field of fields) {
       if (field.id === targetId) return field;
       if (field.children) {
@@ -74,6 +80,20 @@ export function FormBuilder() {
     ? findFieldById(currentForm.fields, selectedFieldId)
     : null;
 
+  // Save form to localStorage
+  const saveToLocalStorage = () => {
+    try {
+      localStorage.setItem(
+        "formMagic_currentForm",
+        JSON.stringify(currentForm)
+      );
+      // You could add a toast notification here
+      console.log("✅ Form saved to localStorage");
+    } catch (error) {
+      console.error("❌ Failed to save form:", error);
+    }
+  };
+
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
 
@@ -84,10 +104,10 @@ export function FormBuilder() {
       if (fieldInfo) {
         setActiveField(fieldInfo);
       }
-      setDraggedItemType('new-field');
+      setDraggedItemType("new-field");
     } else {
-      // Dragging existing field
-      setDraggedItemType('existing-field');
+      // Dragging existing field for rearrangement
+      setDraggedItemType("existing-field");
     }
   };
 
@@ -143,15 +163,51 @@ export function FormBuilder() {
 
     // Handle reordering existing fields (ignore container drops)
     if (active.id !== over.id && !over.id.toString().startsWith("container-")) {
-      const oldIndex = currentForm.fields.findIndex(
-        (field) => field.id === active.id
-      );
-      const newIndex = currentForm.fields.findIndex(
-        (field) => field.id === over.id
-      );
+      // Find field paths for both active and over fields
+      const findFieldPath = (
+        fields: FormField[],
+        targetId: string,
+        currentPath: number[] = []
+      ): number[] | null => {
+        for (let i = 0; i < fields.length; i++) {
+          const field = fields[i];
+          const fieldPath = [...currentPath, i];
 
-      if (oldIndex !== -1 && newIndex !== -1) {
-        reorderFields(oldIndex, newIndex);
+          if (field.id === targetId) {
+            return fieldPath;
+          }
+
+          if (field.children) {
+            const found = findFieldPath(field.children, targetId, fieldPath);
+            if (found) return found;
+          }
+        }
+        return null;
+      };
+
+      const activePath = findFieldPath(currentForm.fields, active.id as string);
+      const overPath = findFieldPath(currentForm.fields, over.id as string);
+
+      if (activePath && overPath) {
+        // Check if both fields are at the same level
+        if (activePath.length === overPath.length) {
+          const parentPath = activePath.slice(0, -1);
+          const overParentPath = overPath.slice(0, -1);
+
+          // Check if they have the same parent
+          if (JSON.stringify(parentPath) === JSON.stringify(overParentPath)) {
+            const fromIndex = activePath[activePath.length - 1];
+            const toIndex = overPath[overPath.length - 1];
+
+            if (parentPath.length === 0) {
+              // Form-level reordering
+              reorderFields(fromIndex, toIndex);
+            } else {
+              // Container-level reordering
+              reorderFieldsByPath(parentPath, fromIndex, toIndex);
+            }
+          }
+        }
       }
     }
 
@@ -181,19 +237,27 @@ export function FormBuilder() {
         onDragEnd={handleDragEnd}
       >
         {/* Left Sidebar - Field Palette */}
-        <div className={`${leftPanelCollapsed ? 'w-12' : 'w-64'} bg-white border-r flex-shrink-0 overflow-hidden transition-all duration-300`}>
-          <div className="flex items-center justify-between p-2 border-b">
-            {!leftPanelCollapsed && <span className="text-sm font-medium">🔍 Search Fields</span>}
+        <div
+          className={`${leftPanelCollapsed ? "w-12" : "w-64"} bg-white border-r flex-shrink-0 flex flex-col transition-all duration-300`}
+        >
+          <div className="flex items-center justify-between p-2 border-b flex-shrink-0">
+            {!leftPanelCollapsed && (
+              <span className="text-sm font-medium">🔍 Search Fields</span>
+            )}
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setLeftPanelCollapsed(!leftPanelCollapsed)}
               className="h-8 w-8 p-0"
             >
-              {leftPanelCollapsed ? '→' : '←'}
+              {leftPanelCollapsed ? "→" : "←"}
             </Button>
           </div>
-          {!leftPanelCollapsed && <FieldPalette />}
+          {!leftPanelCollapsed && (
+            <div className="flex-1 overflow-y-auto">
+              <FieldPalette />
+            </div>
+          )}
         </div>
 
         {/* Main Canvas Area with Toolbar */}
@@ -210,16 +274,26 @@ export function FormBuilder() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.open('/preview', '_blank')}
+                onClick={() => window.open("/preview", "_blank")}
+                title="Preview Form"
               >
-                👁️ Preview Form
+                👁️
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setShowJsonModal(true)}
+                title="View JSON"
               >
-                📄 View JSON
+                📄
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={saveToLocalStorage}
+                title="Save to localStorage"
+              >
+                💾
               </Button>
             </div>
           </div>
@@ -238,26 +312,32 @@ export function FormBuilder() {
         </div>
 
         {/* Right Sidebar - Property Panel */}
-        <div className={`${rightPanelCollapsed ? 'w-12' : 'w-80'} bg-white border-l flex-shrink-0 overflow-hidden transition-all duration-300`}>
-          <div className="flex items-center justify-between p-2 border-b">
+        <div
+          className={`${rightPanelCollapsed ? "w-12" : "w-80"} bg-white border-l flex-shrink-0 flex flex-col transition-all duration-300`}
+        >
+          <div className="flex items-center justify-between p-2 border-b flex-shrink-0">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setRightPanelCollapsed(!rightPanelCollapsed)}
               className="h-8 w-8 p-0"
             >
-              {rightPanelCollapsed ? '←' : '→'}
+              {rightPanelCollapsed ? "←" : "→"}
             </Button>
-            {!rightPanelCollapsed && <span className="text-sm font-medium">Properties</span>}
+            {!rightPanelCollapsed && (
+              <span className="text-sm font-medium">Properties</span>
+            )}
           </div>
           {!rightPanelCollapsed && (
-            <PropertyPanel
-              field={selectedField}
-              form={currentForm}
-              onFieldUpdate={handleFieldUpdate}
-              onFormUpdate={updateForm}
-              onFieldDelete={handleFieldDelete}
-            />
+            <div className="flex-1 overflow-y-auto overflow-x-hidden">
+              <PropertyPanel
+                field={selectedField}
+                form={currentForm}
+                onFieldUpdate={handleFieldUpdate}
+                onFormUpdate={updateForm}
+                onFieldDelete={handleFieldDelete}
+              />
+            </div>
           )}
         </div>
 
