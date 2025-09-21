@@ -1,0 +1,22 @@
+{
+  "tailwindCSS.includeLanguages": {
+    "typescript": "typescript",
+    "typescriptreact": "typescriptreact"
+  },
+  "tailwindCSS.experimental.configFile": {
+    "packages/configurator/**": "packages/configurator/tailwind.config.ts",
+    "packages/ui/**": "tailwind.preset.ts",
+    "apps/form-magic/**": "apps/form-magic/tailwind.config.ts"
+  },
+  "tailwindCSS.files.exclude": [
+    "**/.git/**",
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/.nuxt/**",
+    "**/dist/**",
+    "**/build/**"
+  ],
+  "css.validate": false,
+  "scss.validate": false,
+  "less.validate": false
+}

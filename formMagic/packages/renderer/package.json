@@ -1,0 +1,19 @@
+{
+  "name": "@form-magic/renderer",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "types": "index.ts",
+  "dependencies": {
+    "@form-magic/form-schema": "workspace:*",
+    "@form-magic/ui": "workspace:*",
+    "react-hook-form": "^7.45.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

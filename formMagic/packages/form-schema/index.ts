@@ -1,0 +1,39 @@
+// Export all types
+export type {
+  FieldType,
+  ValidationRules,
+  FieldOption,
+  FieldStyling,
+  FormField,
+  FormSettings,
+  FormSchema,
+  FormValues,
+  FormErrors,
+  FormState,
+} from './types';
+
+// Export defaults
+export {
+  DEFAULT_FORM_SETTINGS,
+  DEFAULT_FIELD_CONFIG,
+  DEFAULT_FORM_SCHEMA,
+} from './defaults';
+
+// Export utilities
+export {
+  generateId,
+  createNewField,
+  createNewForm,
+  addFieldToForm,
+  addFieldToFormAtIndex,
+  removeFieldFromForm,
+  removeFieldByPath,
+  updateFieldInForm,
+  reorderFields,
+  getFieldById,
+  getFieldByPath,
+  generateAccessKey,
+  updateAllFieldAccessKeys,
+  validateFormValues,
+  isFormValid,
+} from './utils';
