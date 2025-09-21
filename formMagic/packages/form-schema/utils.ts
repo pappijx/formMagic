@@ -32,20 +32,11 @@ export function createNewField(type: FieldType, path: number[] = [], parentId?: 
   
   // Generate proper nested path for container children
   let fieldPath: number[];
+  let parentContainer: FormField | null = null;
+  
   if (parentId && form) {
-    // Find parent container and calculate child path
-    const findParentContainer = (fields: FormField[], targetId: string): FormField | null => {
-      for (const field of fields) {
-        if (field.id === targetId) return field;
-        if (field.children) {
-          const found = findParentContainer(field.children, targetId);
-          if (found) return found;
-        }
-      }
-      return null;
-    };
-    
-    const parentContainer = findParentContainer(form.fields, parentId);
+    // Find parent container using ID first to get its path
+    parentContainer = getFieldById(form, parentId);
     if (parentContainer) {
       const childIndex = parentContainer.children?.length || 0;
       fieldPath = [...parentContainer.path, childIndex];
@@ -74,7 +65,12 @@ export function createNewField(type: FieldType, path: number[] = [], parentId?: 
   } as FormField;
 
   if (form) {
-    field.accessKey = generateAccessKey(form, field);
+    // Use path-based parent lookup for accessKey generation
+    if (fieldPath.length > 1) {
+      const parentPath = fieldPath.slice(0, -1);
+      parentContainer = getFieldByPath(form.fields, parentPath);
+    }
+    field.accessKey = generateAccessKey(form, field, parentContainer);
   }
   
   return field;
@@ -226,17 +222,20 @@ export function getFieldByPath(fields: FormField[], path: number[]): FormField |
 }
 
 // Generate access key
-export function generateAccessKey(form: FormSchema, field: FormField): string {
+export function generateAccessKey(form: FormSchema, field: FormField, parentContainer?: FormField): string {
+  if (parentContainer && parentContainer.isComponent) {
+    return `${form.name}.${parentContainer.name}.${field.name}`;
+  }
   return `${form.name}.${field.name}`;
 }
 
 // Update all field access keys
 export function updateAllFieldAccessKeys(form: FormSchema): FormSchema {
-  const updateKeys = (fields: FormField[]): FormField[] => {
+  const updateKeys = (fields: FormField[], parentContainer?: FormField): FormField[] => {
     return fields.map(field => ({
       ...field,
-      accessKey: generateAccessKey(form, field),
-      children: field.children ? updateKeys(field.children) : undefined,
+      accessKey: generateAccessKey(form, field, parentContainer),
+      children: field.children ? updateKeys(field.children, field) : undefined,
     }));
   };
 

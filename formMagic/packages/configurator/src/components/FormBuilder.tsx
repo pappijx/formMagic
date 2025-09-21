@@ -43,6 +43,9 @@ export function FormBuilder() {
     label: string;
     icon: string;
   } | null>(null);
+  const [draggedItemType, setDraggedItemType] = useState<'new-field' | 'existing-field' | null>(null);
+  const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
+  const [rightPanelCollapsed, setRightPanelCollapsed] = useState(false);
 
   const {
     currentForm,
@@ -74,13 +77,17 @@ export function FormBuilder() {
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
 
-    // Set active field for drag overlay
+    // Set active field for drag overlay and track drag type
     if (active.data.current?.type === "new-field") {
       const fieldType = active.data.current.fieldType as FieldType;
       const fieldInfo = FIELD_TYPES.find((f) => f.type === fieldType);
       if (fieldInfo) {
         setActiveField(fieldInfo);
       }
+      setDraggedItemType('new-field');
+    } else {
+      // Dragging existing field
+      setDraggedItemType('existing-field');
     }
   };
 
@@ -111,13 +118,6 @@ export function FormBuilder() {
             currentForm
           );
 
-          // Generate correct accessKey based on container component status
-          if (container.isComponent) {
-            newField.accessKey = `${currentForm.name}.${container.name}.${newField.name}`;
-          } else {
-            newField.accessKey = `${currentForm.name}.${newField.name}`;
-          }
-
           // Add field to container's children
           const updatedContainer = {
             ...container,
@@ -141,8 +141,8 @@ export function FormBuilder() {
       return;
     }
 
-    // Handle reordering existing fields
-    if (active.id !== over.id) {
+    // Handle reordering existing fields (ignore container drops)
+    if (active.id !== over.id && !over.id.toString().startsWith("container-")) {
       const oldIndex = currentForm.fields.findIndex(
         (field) => field.id === active.id
       );
@@ -155,8 +155,9 @@ export function FormBuilder() {
       }
     }
 
-    // Clear active field
+    // Clear active field and drag type
     setActiveField(null);
+    setDraggedItemType(null);
   };
 
   const handleFieldUpdate = (updates: Partial<FormField>) => {
@@ -172,7 +173,7 @@ export function FormBuilder() {
   };
 
   return (
-    <div className="h-screen w-screen bg-gray-50 flex overflow-hidden">
+    <div className="w-full h-full bg-gray-50 flex overflow-hidden">
       <DndContext
         collisionDetection={pointerWithin}
         onDragStart={handleDragStart}
@@ -180,8 +181,19 @@ export function FormBuilder() {
         onDragEnd={handleDragEnd}
       >
         {/* Left Sidebar - Field Palette */}
-        <div className="w-64 bg-white border-r flex-shrink-0 overflow-hidden">
-          <FieldPalette />
+        <div className={`${leftPanelCollapsed ? 'w-12' : 'w-64'} bg-white border-r flex-shrink-0 overflow-hidden transition-all duration-300`}>
+          <div className="flex items-center justify-between p-2 border-b">
+            {!leftPanelCollapsed && <span className="text-sm font-medium">🔍 Search Fields</span>}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLeftPanelCollapsed(!leftPanelCollapsed)}
+              className="h-8 w-8 p-0"
+            >
+              {leftPanelCollapsed ? '→' : '←'}
+            </Button>
+          </div>
+          {!leftPanelCollapsed && <FieldPalette />}
         </div>
 
         {/* Main Canvas Area with Toolbar */}
@@ -213,26 +225,40 @@ export function FormBuilder() {
           </div>
 
           {/* Form Canvas */}
-          <div className="flex-1 h-full p-4 overflow-auto">
+          <div className="flex-1 p-4 overflow-auto">
             <FormCanvas
               form={currentForm}
               selectedFieldId={selectedFieldId}
               onFieldSelect={setSelectedField}
               onFormSelect={() => setSelectedField(null)}
               onFieldDelete={removeField}
+              draggedItemType={draggedItemType}
             />
           </div>
         </div>
 
         {/* Right Sidebar - Property Panel */}
-        <div className="w-64 bg-white border-l flex-shrink-0 overflow-auto">
-          <PropertyPanel
-            field={selectedField}
-            form={currentForm}
-            onFieldUpdate={handleFieldUpdate}
-            onFormUpdate={updateForm}
-            onFieldDelete={handleFieldDelete}
-          />
+        <div className={`${rightPanelCollapsed ? 'w-12' : 'w-80'} bg-white border-l flex-shrink-0 overflow-hidden transition-all duration-300`}>
+          <div className="flex items-center justify-between p-2 border-b">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setRightPanelCollapsed(!rightPanelCollapsed)}
+              className="h-8 w-8 p-0"
+            >
+              {rightPanelCollapsed ? '←' : '→'}
+            </Button>
+            {!rightPanelCollapsed && <span className="text-sm font-medium">Properties</span>}
+          </div>
+          {!rightPanelCollapsed && (
+            <PropertyPanel
+              field={selectedField}
+              form={currentForm}
+              onFieldUpdate={handleFieldUpdate}
+              onFormUpdate={updateForm}
+              onFieldDelete={handleFieldDelete}
+            />
+          )}
         </div>
 
         {/* Drag Overlay - Inside DndContext */}

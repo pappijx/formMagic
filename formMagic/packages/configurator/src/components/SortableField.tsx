@@ -14,6 +14,7 @@ interface SortableFieldProps {
   onFieldSelect?: (fieldId: string) => void;
   selectedFieldId?: string | null;
   onFieldDelete?: (fieldId: string) => void;
+  draggedItemType?: 'new-field' | 'existing-field' | null;
 }
 
 export function SortableField({ 
@@ -23,7 +24,8 @@ export function SortableField({
   onDelete,
   onFieldSelect,
   selectedFieldId,
-  onFieldDelete
+  onFieldDelete,
+  draggedItemType
 }: SortableFieldProps) {
   const {
     attributes,
@@ -100,6 +102,7 @@ export function SortableField({
           onFieldSelect={onFieldSelect || (() => {})}
           selectedFieldId={selectedFieldId || null}
           onFieldDelete={onFieldDelete}
+          draggedItemType={draggedItemType}
         />
       ) : (
         <FieldRenderer

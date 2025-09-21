@@ -15,6 +15,7 @@ interface FormCanvasProps {
   onFieldSelect: (fieldId: string) => void;
   onFormSelect: () => void;
   onFieldDelete?: (fieldId: string) => void;
+  draggedItemType?: 'new-field' | 'existing-field' | null;
 }
 
 export function FormCanvas({
@@ -23,6 +24,7 @@ export function FormCanvas({
   onFieldSelect,
   onFormSelect,
   onFieldDelete,
+  draggedItemType,
 }: FormCanvasProps) {
   const { setNodeRef } = useDroppable({
     id: "form-canvas",
@@ -38,14 +40,15 @@ export function FormCanvas({
     return {
       display: "grid",
       gridTemplateColumns: `repeat(${columns}, 1fr)`,
+      gridTemplateRows: "auto", // This ensures rows size to content
       gap: gap,
       ...form.settings.styleAttribute, // Apply any additional CSS
     };
   };
 
   return (
-    <Card className="flex-1 min-h-[600px]">
-      <CardHeader>
+    <Card className="w-fit mx-auto">
+      <CardHeader className="flex-shrink-0">
         <CardTitle>{form.title}</CardTitle>
         {form.description && (
           <p className="text-sm text-gray-600">{form.description}</p>
@@ -55,7 +58,7 @@ export function FormCanvas({
         <div
           ref={setNodeRef}
           className={`
-            p-4 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+            p-4 border-2 border-dashed rounded-lg cursor-pointer transition-colors min-w-[600px]
             ${isFormSelected ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"}
           `}
           style={getFormGridStyles()}
@@ -94,6 +97,7 @@ export function FormCanvas({
                   onFieldSelect={onFieldSelect}
                   selectedFieldId={selectedFieldId}
                   onFieldDelete={onFieldDelete}
+                  draggedItemType={draggedItemType}
                 />
               ))}
             </SortableContext>

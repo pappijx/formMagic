@@ -1,6 +1,7 @@
 import { useDraggable } from "@dnd-kit/core";
-import { Card, CardHeader, CardTitle, CardContent } from "@form-magic/ui";
+import { Card, CardHeader, CardTitle, CardContent, Input } from "@form-magic/ui";
 import type { FieldType } from "@form-magic/form-schema";
+import { useState } from "react";
 
 const FIELD_TYPES: { type: FieldType; label: string; icon: string }[] = [
   { type: "text", label: "Text Input", icon: "📝" },
@@ -61,17 +62,29 @@ function DraggableField({ fieldType, label, icon }: DraggableFieldProps) {
 }
 
 export function FieldPalette() {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredFields = FIELD_TYPES.filter(field =>
+    field.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    field.type.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="h-full flex flex-col">
-      <div className="p-4 border-b flex-shrink-0">
-        <h2 className="text-lg font-semibold">Field Types</h2>
-      </div>
       <div className="flex-1 p-4">
+        <div className="mb-4">
+          <Input
+            placeholder="Search fields..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full"
+          />
+        </div>
         <div
           className="grid grid-cols-2 gap-2"
           onDragStart={(e) => e.preventDefault()}
         >
-          {FIELD_TYPES.map((field) => (
+          {filteredFields.map((field) => (
             <DraggableField
               key={field.type}
               fieldType={field.type}
@@ -80,6 +93,11 @@ export function FieldPalette() {
             />
           ))}
         </div>
+        {filteredFields.length === 0 && searchTerm && (
+          <div className="text-center text-gray-500 text-sm mt-4">
+            No fields found for "{searchTerm}"
+          </div>
+        )}
       </div>
     </div>
   );

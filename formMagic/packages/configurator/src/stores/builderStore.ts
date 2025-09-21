@@ -11,6 +11,7 @@ import {
   reorderFields,
   generateAccessKey,
   updateAllFieldAccessKeys,
+  getFieldByPath,
   type FormSchema,
   type FormField,
   type FieldType,
@@ -68,29 +69,22 @@ export const useBuilderStore = create<BuilderState>()(
   updateField: (fieldId: string, updates: Partial<FormField>) => {
     const { currentForm } = get();
 
-    // If field name is being updated, also update accessKey
-    const finalUpdates = { ...updates };
-    if (updates.name) {
-      const field = currentForm.fields.find((f) => f.id === fieldId);
-      if (field) {
-        const updatedField = { ...field, name: updates.name };
-        finalUpdates.accessKey = generateAccessKey(currentForm, updatedField);
+    // Find the field being updated
+    const findFieldById = (fields: FormField[], targetId: string): FormField | null => {
+      for (const field of fields) {
+        if (field.id === targetId) return field;
+        if (field.children) {
+          const found = findFieldById(field.children, targetId);
+          if (found) return found;
+        }
       }
-    }
+      return null;
+    };
 
-    // If container isComponent toggle is changed, update children accessKeys
-    if (updates.isComponent !== undefined) {
-      const field = currentForm.fields.find((f) => f.id === fieldId);
-      if (field && field.type === "container" && field.children) {
-        const updatedChildren = field.children.map((child) => ({
-          ...child,
-          accessKey: updates.isComponent
-            ? `${currentForm.name}.${field.name}.${child.name}`
-            : `${currentForm.name}.${child.name}`,
-        }));
-        finalUpdates.children = updatedChildren;
-      }
-    }
+    const field = findFieldById(currentForm.fields, fieldId);
+    if (!field) return;
+
+    const finalUpdates = { ...updates };
 
     const updatedForm = updateFieldInForm(currentForm, fieldId, finalUpdates);
     set({ currentForm: updatedForm });

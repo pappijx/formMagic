@@ -1,11 +1,14 @@
-'use client';
+"use client";
 
-import dynamic from 'next/dynamic';
+import dynamic from "next/dynamic";
 
 // Import FormBuilder dynamically with no SSR to avoid hydration issues
 const FormBuilder = dynamic(
-  () => import('@form-magic/configurator').then(mod => ({ default: mod.FormBuilder })),
-  { 
+  () =>
+    import("@form-magic/configurator").then((mod) => ({
+      default: mod.FormBuilder,
+    })),
+  {
     ssr: false,
     loading: () => (
       <div className="h-screen flex items-center justify-center">
@@ -14,13 +17,13 @@ const FormBuilder = dynamic(
           <p>Loading Form Builder...</p>
         </div>
       </div>
-    )
+    ),
   }
 );
 
 export default function BuilderPage() {
   return (
-    <div className="h-screen">
+    <div className="h-[calc(100vh-4rem)] w-full">
       <FormBuilder />
     </div>
   );

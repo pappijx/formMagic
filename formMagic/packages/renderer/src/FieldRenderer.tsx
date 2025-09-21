@@ -21,8 +21,8 @@ export function FieldRenderer({
   setValue, 
   getValues 
 }: FieldRendererProps) {
-  const fieldError = errors[field.id];
-  const fieldValue = watch(field.id);
+  const fieldError = errors[field.accessKey];
+  const fieldValue = watch(field.accessKey);
 
   // Apply field styling
   const fieldStyle = {
@@ -48,7 +48,7 @@ export function FieldRenderer({
   return (
     <div className="field-wrapper" style={fieldStyle}>
       {/* Field Label */}
-      <Label htmlFor={field.id} className="block text-sm font-medium mb-1">
+      <Label htmlFor={field.accessKey} className="block text-sm font-medium mb-1">
         {field.label}
         {field.required && <span className="text-red-500 ml-1">*</span>}
       </Label>
@@ -107,20 +107,20 @@ function renderFieldInput(
     case 'url':
       return (
         <Input
-          id={field.id}
+          id={field.accessKey}
           type={field.type}
           placeholder={field.placeholder}
-          {...register(field.id, registerOptions)}
+          {...register(field.accessKey, registerOptions)}
         />
       );
 
     case 'number':
       return (
         <Input
-          id={field.id}
+          id={field.accessKey}
           type="number"
           placeholder={field.placeholder}
-          {...register(field.id, {
+          {...register(field.accessKey, {
             ...registerOptions,
             valueAsNumber: true
           })}
@@ -130,9 +130,9 @@ function renderFieldInput(
     case 'textarea':
       return (
         <Textarea
-          id={field.id}
+          id={field.accessKey}
           placeholder={field.placeholder}
-          {...register(field.id, registerOptions)}
+          {...register(field.accessKey, registerOptions)}
         />
       );
 
@@ -140,7 +140,7 @@ function renderFieldInput(
       return (
         <Select
           value={fieldValue || ''}
-          onValueChange={(value) => setValue(field.id, value)}
+          onValueChange={(value) => setValue(field.accessKey, value)}
         >
           <SelectTrigger>
             <SelectValue placeholder={field.placeholder || 'Select an option'} />
@@ -161,13 +161,13 @@ function renderFieldInput(
           {field.options?.map((option) => (
             <div key={option.value} className="flex items-center space-x-2">
               <input
-                id={`${field.id}-${option.value}`}
+                id={`${field.accessKey}-${option.value}`}
                 type="radio"
                 value={option.value}
-                {...register(field.id, registerOptions)}
+                {...register(field.accessKey, registerOptions)}
                 className="w-4 h-4 text-blue-600"
               />
-              <Label htmlFor={`${field.id}-${option.value}`} className="text-sm">
+              <Label htmlFor={`${field.accessKey}-${option.value}`} className="text-sm">
                 {option.label}
               </Label>
             </div>
@@ -179,12 +179,12 @@ function renderFieldInput(
       return (
         <div className="flex items-center space-x-2">
           <input
-            id={field.id}
+            id={field.accessKey}
             type="checkbox"
-            {...register(field.id, registerOptions)}
+            {...register(field.accessKey, registerOptions)}
             className="w-4 h-4 text-blue-600"
           />
-          <Label htmlFor={field.id} className="text-sm">
+          <Label htmlFor={field.accessKey} className="text-sm">
             {field.placeholder || 'Check this box'}
           </Label>
         </div>
@@ -193,10 +193,10 @@ function renderFieldInput(
     default:
       return (
         <Input
-          id={field.id}
+          id={field.accessKey}
           type="text"
           placeholder={field.placeholder}
-          {...register(field.id, registerOptions)}
+          {...register(field.accessKey, registerOptions)}
         />
       );
   }

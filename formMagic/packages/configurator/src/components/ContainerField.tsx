@@ -13,6 +13,7 @@ interface ContainerFieldProps {
   onFieldSelect: (fieldId: string) => void;
   selectedFieldId: string | null;
   onFieldDelete?: (fieldId: string) => void;
+  draggedItemType?: 'new-field' | 'existing-field' | null;
 }
 
 export function ContainerField({
@@ -22,19 +23,23 @@ export function ContainerField({
   onFieldSelect,
   selectedFieldId,
   onFieldDelete,
+  draggedItemType,
 }: ContainerFieldProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: `container-${field.id}`,
   });
 
   const children = field.children || [];
+  
+  // Only show drop feedback for new fields, not existing fields
+  const showDropFeedback = isOver && draggedItemType === 'new-field';
 
   return (
     <div
       className={`
         border-2 border-dashed rounded-lg p-4 transition-colors duration-150
         ${isSelected ? "border-blue-500 bg-blue-50" : "border-gray-300"}
-        ${isOver ? "border-green-500 bg-green-25" : ""}
+        ${showDropFeedback ? "border-green-500 bg-green-25" : ""}
       `}
       onClick={(e) => {
         e.stopPropagation();
@@ -52,18 +57,6 @@ export function ContainerField({
             </span>
           )}
         </div>
-        {onFieldDelete && (
-          <button
-            onClick={(e) => {
-              console.log('🔴 ContainerField delete clicked for:', field.id);
-              e.stopPropagation();
-              onFieldDelete(field.id);
-            }}
-            className="text-red-500 hover:text-red-700 text-sm"
-          >
-            ✕
-          </button>
-        )}
       </div>
 
       {/* Drop Zone for Child Fields */}
@@ -71,19 +64,19 @@ export function ContainerField({
         ref={setNodeRef}
         className={`
           min-h-[120px] p-3 border-2 border-dashed rounded-lg transition-colors duration-150
-          ${isOver 
+          ${showDropFeedback 
             ? "border-green-400 bg-green-50" 
             : "border-gray-200"
           }
         `}
       >
-        {isOver && (
+        {showDropFeedback && (
           <div className="text-center py-2 text-green-700 font-medium text-sm bg-green-100 rounded mb-3 border border-green-300">
             ⬇️ Drop to add field
           </div>
         )}
         
-        {children.length === 0 && !isOver ? (
+        {children.length === 0 && !showDropFeedback ? (
           <div className="flex items-center justify-center h-full text-gray-500 text-sm">
             📥 Drop fields here
           </div>
@@ -96,25 +89,20 @@ export function ContainerField({
               gap: field.styling?.gap || '1rem'
             }}
           >
-            <SortableContext
-              items={children.map((child) => child.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {children.map((child) => (
-                <SortableField
-                  key={child.id}
-                  field={child}
-                  isSelected={selectedFieldId === child.id}
-                  onSelect={() => onFieldSelect(child.id)}
-                  onDelete={
-                    onFieldDelete ? () => onFieldDelete(child.id) : undefined
-                  }
-                  onFieldSelect={onFieldSelect}
-                  selectedFieldId={selectedFieldId}
-                  onFieldDelete={onFieldDelete}
-                />
-              ))}
-            </SortableContext>
+            {children.map((child) => (
+              <SortableField
+                key={child.id}
+                field={child}
+                isSelected={selectedFieldId === child.id}
+                onSelect={() => onFieldSelect(child.id)}
+                onDelete={
+                  onFieldDelete ? () => onFieldDelete(child.id) : undefined
+                }
+                onFieldSelect={onFieldSelect}
+                selectedFieldId={selectedFieldId}
+                onFieldDelete={onFieldDelete}
+              />
+            ))}
           </div>
         )}
       </div>
