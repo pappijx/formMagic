@@ -1,5 +1,9 @@
 import React from "react";
-import { FormSchema, FormValues } from "@form-magic/form-schema";
+import {
+  FormSchema,
+  FormValues,
+  validateFormFlat,
+} from "@form-magic/form-schema";
 import { useForm } from "react-hook-form";
 import { FieldRenderer } from "./FieldRenderer";
 import { Button } from "@form-magic/ui";
@@ -26,6 +30,34 @@ export function FormRenderer({
     getValues,
   } = useForm<FormValues>({
     defaultValues,
+    resolver: async (data) => {
+      const flatErrors = validateFormFlat(schema, data);
+
+      if (Object.keys(flatErrors).length === 0) {
+        return { values: data, errors: {} };
+      }
+
+      // Convert flat errors to nested structure for React Hook Form
+      const nestedErrors: any = {};
+      Object.entries(flatErrors).forEach(([path, message]) => {
+        const keys = path.split(".");
+        let current = nestedErrors;
+
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (!current[keys[i]]) {
+            current[keys[i]] = {};
+          }
+          current = current[keys[i]];
+        }
+
+        current[keys[keys.length - 1]] = {
+          type: "validation",
+          message,
+        };
+      });
+
+      return { values: {}, errors: nestedErrors };
+    },
   });
 
   const formStyle = {

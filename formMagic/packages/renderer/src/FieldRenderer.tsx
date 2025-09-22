@@ -1,8 +1,23 @@
-import React from 'react';
-import { FormField, FormValues } from '@form-magic/form-schema';
-import { UseFormRegister, FieldErrors, UseFormWatch, UseFormSetValue, UseFormGetValues } from 'react-hook-form';
-import { Input, Label, Textarea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@form-magic/ui';
-import { ContainerRenderer } from './ContainerRenderer';
+import React from "react";
+import { FormField, FormValues } from "@form-magic/form-schema";
+import {
+  UseFormRegister,
+  FieldErrors,
+  UseFormWatch,
+  UseFormSetValue,
+  UseFormGetValues,
+} from "react-hook-form";
+import {
+  Input,
+  Label,
+  Textarea,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@form-magic/ui";
+import { ContainerRenderer } from "./ContainerRenderer";
 
 interface FieldRendererProps {
   field: FormField;
@@ -13,25 +28,34 @@ interface FieldRendererProps {
   getValues: UseFormGetValues<FormValues>;
 }
 
-export function FieldRenderer({ 
-  field, 
-  register, 
-  errors, 
-  watch, 
-  setValue, 
-  getValues 
+export function FieldRenderer({
+  field,
+  register,
+  errors,
+  watch,
+  setValue,
+  getValues,
 }: FieldRendererProps) {
-  const fieldError = errors[field.accessKey];
+  // Access nested error using dot notation path
+  const getNestedError = (errors: any, path: string) => {
+    return path.split(".").reduce((current, key) => {
+      return current && current[key] ? current[key] : undefined;
+    }, errors);
+  };
+
+  const fieldError = getNestedError(errors, field.accessKey);
   const fieldValue = watch(field.accessKey);
 
   // Apply field styling
   const fieldStyle = {
-    gridColumn: field.styleAttribute?.columnSpan ? `span ${field.styleAttribute.columnSpan}` : 'span 1',
-    ...field.styleAttribute
+    gridColumn: field.styleAttribute?.columnSpan
+      ? `span ${field.styleAttribute.columnSpan}`
+      : "span 1",
+    ...field.styleAttribute,
   };
 
   // Container fields have special rendering
-  if (field.type === 'container') {
+  if (field.type === "container") {
     return (
       <ContainerRenderer
         field={field}
@@ -48,9 +72,14 @@ export function FieldRenderer({
   return (
     <div className="field-wrapper" style={fieldStyle}>
       {/* Field Label */}
-      <Label htmlFor={field.accessKey} className="block text-sm font-medium mb-1">
+      <Label
+        htmlFor={field.accessKey}
+        className="block text-sm font-medium mb-1"
+      >
         {field.label}
-        {field.required && <span className="text-red-500 ml-1">*</span>}
+        {field.validation?.required?.value && (
+          <span className="text-red-500 ml-1">*</span>
+        )}
       </Label>
 
       {/* Field Input */}
@@ -64,7 +93,10 @@ export function FieldRenderer({
       {/* Error Message */}
       {fieldError && (
         <p className="text-xs text-red-500 mt-1">
-          {fieldError.message || `${field.label} is required`}
+          {fieldError.message ||
+            (field.validation?.required?.value &&
+              field.validation.required.message) ||
+            `${field.label} is required`}
         </p>
       )}
     </div>
@@ -78,33 +110,45 @@ function renderFieldInput(
   setValue: UseFormSetValue<FormValues>
 ) {
   const registerOptions = {
-    required: field.required ? `${field.label} is required` : false,
-    minLength: field.validation?.minLength ? {
-      value: field.validation.minLength,
-      message: `${field.label} must be at least ${field.validation.minLength} characters`
-    } : undefined,
-    maxLength: field.validation?.maxLength ? {
-      value: field.validation.maxLength,
-      message: `${field.label} must be no more than ${field.validation.maxLength} characters`
-    } : undefined,
-    min: field.validation?.min ? {
-      value: field.validation.min,
-      message: `${field.label} must be at least ${field.validation.min}`
-    } : undefined,
-    max: field.validation?.max ? {
-      value: field.validation.max,
-      message: `${field.label} must be no more than ${field.validation.max}`
-    } : undefined,
-    pattern: field.validation?.pattern ? {
-      value: new RegExp(field.validation.pattern),
-      message: `${field.label} format is invalid`
-    } : undefined
+    required: field.validation?.required?.value
+      ? field.validation.required.message || `${field.label} is required`
+      : false,
+    minLength: field.validation?.minLength
+      ? {
+          value: field.validation.minLength,
+          message: `${field.label} must be at least ${field.validation.minLength} characters`,
+        }
+      : undefined,
+    maxLength: field.validation?.maxLength
+      ? {
+          value: field.validation.maxLength,
+          message: `${field.label} must be no more than ${field.validation.maxLength} characters`,
+        }
+      : undefined,
+    min: field.validation?.min
+      ? {
+          value: field.validation.min,
+          message: `${field.label} must be at least ${field.validation.min}`,
+        }
+      : undefined,
+    max: field.validation?.max
+      ? {
+          value: field.validation.max,
+          message: `${field.label} must be no more than ${field.validation.max}`,
+        }
+      : undefined,
+    pattern: field.validation?.pattern
+      ? {
+          value: new RegExp(field.validation.pattern),
+          message: `${field.label} format is invalid`,
+        }
+      : undefined,
   };
 
   switch (field.type) {
-    case 'text':
-    case 'email':
-    case 'url':
+    case "text":
+    case "email":
+    case "url":
       return (
         <Input
           id={field.accessKey}
@@ -114,7 +158,7 @@ function renderFieldInput(
         />
       );
 
-    case 'number':
+    case "number":
       return (
         <Input
           id={field.accessKey}
@@ -122,12 +166,12 @@ function renderFieldInput(
           placeholder={field.placeholder}
           {...register(field.accessKey, {
             ...registerOptions,
-            valueAsNumber: true
+            valueAsNumber: true,
           })}
         />
       );
 
-    case 'textarea':
+    case "textarea":
       return (
         <Textarea
           id={field.accessKey}
@@ -136,14 +180,16 @@ function renderFieldInput(
         />
       );
 
-    case 'select':
+    case "select":
       return (
         <Select
-          value={fieldValue || ''}
+          value={fieldValue || ""}
           onValueChange={(value) => setValue(field.accessKey, value)}
         >
-          <SelectTrigger>
-            <SelectValue placeholder={field.placeholder || 'Select an option'} />
+          <SelectTrigger className="w-full">
+            <SelectValue
+              placeholder={field.placeholder || "Select an option"}
+            />
           </SelectTrigger>
           <SelectContent>
             {field.options?.map((option) => (
@@ -155,9 +201,16 @@ function renderFieldInput(
         </Select>
       );
 
-    case 'radio':
+    case "radio":
+      const radioOrientation = field.styling?.orientation || "vertical";
       return (
-        <div className="space-y-2">
+        <div
+          className={
+            radioOrientation === "horizontal"
+              ? "flex flex-wrap gap-4"
+              : "space-y-2"
+          }
+        >
           {field.options?.map((option) => (
             <div key={option.value} className="flex items-center space-x-2">
               <input
@@ -167,7 +220,10 @@ function renderFieldInput(
                 {...register(field.accessKey, registerOptions)}
                 className="w-4 h-4 text-blue-600"
               />
-              <Label htmlFor={`${field.accessKey}-${option.value}`} className="text-sm">
+              <Label
+                htmlFor={`${field.accessKey}-${option.value}`}
+                className="text-sm"
+              >
                 {option.label}
               </Label>
             </div>
@@ -175,7 +231,7 @@ function renderFieldInput(
         </div>
       );
 
-    case 'checkbox':
+    case "checkbox":
       return (
         <div className="flex items-center space-x-2">
           <input
@@ -185,7 +241,7 @@ function renderFieldInput(
             className="w-4 h-4 text-blue-600"
           />
           <Label htmlFor={field.accessKey} className="text-sm">
-            {field.placeholder || 'Check this box'}
+            {field.label}
           </Label>
         </div>
       );

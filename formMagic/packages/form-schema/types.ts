@@ -17,15 +17,23 @@ export type FieldType =
   | 'file'
   | 'container';
 
-// Validation Rules
-export interface ValidationRules {
-  required?: boolean;
-  minLength?: number;
-  maxLength?: number;
-  min?: number;
-  max?: number;
-  pattern?: string;
-  customMessage?: string;
+// Validation Rule Object
+export interface ValidationRule<T = any> {
+  value: T;
+  message?: string;
+}
+
+// Field Validation Rules
+export interface FieldValidation {
+  required?: ValidationRule<boolean>;
+  email?: ValidationRule<boolean>;
+  minLength?: ValidationRule<number>;
+  maxLength?: ValidationRule<number>;
+  min?: ValidationRule<number>;
+  max?: ValidationRule<number>;
+  pattern?: ValidationRule<RegExp | string>;
+  url?: ValidationRule<boolean>;
+  phone?: ValidationRule<boolean>;
 }
 
 // Field Options (for select, radio, checkbox)
@@ -40,6 +48,7 @@ export interface FieldStyling {
   className?: string;
   columns?: 1 | 2 | 3;      // For container fields - number of columns
   gap?: string;             // For container fields - gap between columns
+  orientation?: 'horizontal' | 'vertical'; // For radio/checkbox groups
 }
 
 // Form Field Definition
@@ -54,7 +63,7 @@ export interface FormField {
   placeholder?: string;
   helpText?: string;
   required?: boolean;
-  validation?: ValidationRules;
+  validation?: FieldValidation;
   options?: FieldOption[]; // For select, radio, checkbox
   styling?: FieldStyling;
   styleAttribute?: CSSProperties & {

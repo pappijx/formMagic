@@ -1,7 +1,8 @@
 // Export all types
 export type {
   FieldType,
-  ValidationRules,
+  ValidationRule,
+  FieldValidation,
   FieldOption,
   FieldStyling,
   FormField,
@@ -38,3 +39,9 @@ export {
   validateFormValues,
   isFormValid,
 } from './utils';
+
+// Export flat validation utilities
+export {
+  validateFormFlat,
+  convertToRHFErrors,
+} from './validation-flat';

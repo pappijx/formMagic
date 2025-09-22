@@ -314,8 +314,8 @@ export function validateFormValues(schema: FormSchema, values: FormValues): Reco
     const value = values[field.id];
     const fieldErrors: string[] = [];
 
-    if (field.required && (!value || (typeof value === 'string' && value.trim() === ''))) {
-      fieldErrors.push(`${field.label} is required`);
+    if (field.validation?.required?.value && (!value || (typeof value === 'string' && value.trim() === ''))) {
+      fieldErrors.push(field.validation.required.message || `${field.label} is required`);
     }
 
     if (fieldErrors.length > 0) {
