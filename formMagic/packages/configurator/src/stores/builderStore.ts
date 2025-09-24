@@ -29,6 +29,7 @@ interface BuilderState {
   setCurrentForm: (form: FormSchema) => void;
   setSelectedField: (fieldId: string | null) => void;
   updateForm: (updates: Partial<FormSchema>) => void;
+  resetForm: () => void;
   addField: (fieldType: FieldType, index?: number) => void;
   updateField: (fieldId: string, updates: Partial<FormField>) => void;
   removeField: (fieldId: string) => void;
@@ -71,6 +72,11 @@ export const useBuilderStore = create<BuilderState>()(
         }
 
         set({ currentForm: updatedForm });
+      },
+
+      resetForm: () => {
+        const newForm = createNewForm();
+        set({ currentForm: newForm, selectedFieldId: null });
       },
 
       addField: (fieldType: FieldType, index?: number) => {

@@ -4,6 +4,7 @@ import {
   AccordionTrigger,
 } from "@form-magic/ui";
 import type { FormField } from "@form-magic/form-schema";
+import { FIELD_TYPE_CONFIG } from "../../config/fieldTypeConfig";
 import {
   ContainerSettings,
   FieldOptions,
@@ -16,10 +17,11 @@ interface ComponentTuningAccordionProps {
 }
 
 export function ComponentTuningAccordion({ field, onFieldUpdate }: ComponentTuningAccordionProps) {
-  // Only show for fields that have component-specific settings
-  if (!(["select", "radio", "checkbox"].includes(field.type) || field.type === "container")) {
-    return null;
-  }
+  const config = FIELD_TYPE_CONFIG[field.type]?.accordions.componentTuning;
+  
+  if (!config?.available) return null;
+
+  const { properties } = config;
 
   return (
     <AccordionItem value="component-tuning" className="border rounded-lg last:border-b">
@@ -30,11 +32,17 @@ export function ComponentTuningAccordion({ field, onFieldUpdate }: ComponentTuni
       </AccordionTrigger>
       <AccordionContent className="px-4 pb-4">
         <div className="space-y-4">
-          <ContainerSettings field={field} onFieldUpdate={onFieldUpdate} />
+          {properties.includes('containerSettings') && (
+            <ContainerSettings field={field} onFieldUpdate={onFieldUpdate} />
+          )}
           
-          <FieldOptions field={field} onFieldUpdate={onFieldUpdate} />
+          {properties.includes('fieldOptions') && (
+            <FieldOptions field={field} onFieldUpdate={onFieldUpdate} />
+          )}
           
-          <OrientationSettings field={field} onFieldUpdate={onFieldUpdate} />
+          {properties.includes('orientation') && (
+            <OrientationSettings field={field} onFieldUpdate={onFieldUpdate} />
+          )}
         </div>
       </AccordionContent>
     </AccordionItem>

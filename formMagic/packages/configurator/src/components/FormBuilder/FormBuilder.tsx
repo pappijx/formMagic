@@ -56,6 +56,7 @@ export function FormBuilder() {
     selectedFieldId,
     setSelectedField,
     updateForm,
+    resetForm,
     addField,
     updateField,
     removeField,
@@ -232,6 +233,7 @@ export function FormBuilder() {
             currentForm={currentForm}
             setShowJsonModal={setShowJsonModal}
             saveToLocalStorage={saveToLocalStorage}
+            resetForm={resetForm}
           />
 
           <div className="flex-1 p-4 overflow-auto">

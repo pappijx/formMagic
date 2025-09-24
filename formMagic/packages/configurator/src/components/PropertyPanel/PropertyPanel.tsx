@@ -1,6 +1,7 @@
 import React from "react";
 import { Button, Accordion } from "@form-magic/ui";
 import type { FormField, FormSchema } from "@form-magic/form-schema";
+import { FIELD_TYPE_CONFIG } from "../../config/fieldTypeConfig";
 import { BasicPropertiesAccordion } from "./BasicPropertiesAccordion";
 import { ComponentTuningAccordion } from "./ComponentTuningAccordion";
 import { ValidationRulesAccordion } from "./ValidationRulesAccordion";
@@ -25,6 +26,17 @@ export function PropertyPanel({
 }: PropertyPanelProps) {
   if (!field) {
     return <FormSettingsPanel form={form} onFormUpdate={onFormUpdate} />;
+  }
+
+  // Get configuration for this field type
+  const config = FIELD_TYPE_CONFIG[field.type];
+  
+  if (!config) {
+    return (
+      <div className="h-full flex items-center justify-center text-gray-500">
+        No configuration available for {field.type}
+      </div>
+    );
   }
 
   return (
@@ -60,25 +72,33 @@ export function PropertyPanel({
             defaultValue={["basic"]}
             className="space-y-2"
           >
-            <BasicPropertiesAccordion
-              field={field}
-              onFieldUpdate={onFieldUpdate}
-            />
+            {config.accordions.basicProperties?.available && (
+              <BasicPropertiesAccordion
+                field={field}
+                onFieldUpdate={onFieldUpdate}
+              />
+            )}
 
-            <ComponentTuningAccordion
-              field={field}
-              onFieldUpdate={onFieldUpdate}
-            />
+            {config.accordions.componentTuning?.available && (
+              <ComponentTuningAccordion
+                field={field}
+                onFieldUpdate={onFieldUpdate}
+              />
+            )}
 
-            <ValidationRulesAccordion
-              field={field}
-              onFieldUpdate={onFieldUpdate}
-            />
+            {config.accordions.validationRules?.available && (
+              <ValidationRulesAccordion
+                field={field}
+                onFieldUpdate={onFieldUpdate}
+              />
+            )}
 
-            <LayoutSettingsAccordion
-              field={field}
-              onFieldUpdate={onFieldUpdate}
-            />
+            {config.accordions.layoutSettings?.available && (
+              <LayoutSettingsAccordion
+                field={field}
+                onFieldUpdate={onFieldUpdate}
+              />
+            )}
 
             <FieldInfoAccordion field={field} />
           </Accordion>

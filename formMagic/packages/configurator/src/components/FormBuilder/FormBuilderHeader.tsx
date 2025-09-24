@@ -5,12 +5,14 @@ interface FormBuilderHeaderProps {
   currentForm: FormSchema;
   setShowJsonModal: (show: boolean) => void;
   saveToLocalStorage: () => void;
+  resetForm: () => void;
 }
 
 export function FormBuilderHeader({ 
   currentForm, 
   setShowJsonModal, 
-  saveToLocalStorage 
+  saveToLocalStorage,
+  resetForm
 }: FormBuilderHeaderProps) {
   return (
     <div className="bg-white border-b px-4 py-2 flex items-center justify-between flex-shrink-0">
@@ -21,6 +23,14 @@ export function FormBuilderHeader({
         </span>
       </div>
       <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={resetForm}
+          title="Reset Form"
+        >
+          🔄
+        </Button>
         <Button
           variant="outline"
           size="sm"

@@ -4,6 +4,7 @@ import {
   AccordionTrigger,
 } from "@form-magic/ui";
 import type { FormField } from "@form-magic/form-schema";
+import { FIELD_TYPE_CONFIG } from "../../config/fieldTypeConfig";
 import {
   RequiredValidation,
   PatternValidation,
@@ -17,6 +18,12 @@ interface ValidationRulesAccordionProps {
 }
 
 export function ValidationRulesAccordion({ field, onFieldUpdate }: ValidationRulesAccordionProps) {
+  const config = FIELD_TYPE_CONFIG[field.type]?.accordions.validationRules;
+  
+  if (!config?.available) return null;
+
+  const { properties } = config;
+
   return (
     <AccordionItem value="validation" className="border rounded-lg last:border-b">
       <AccordionTrigger className="px-4 py-3 hover:no-underline">
@@ -26,13 +33,21 @@ export function ValidationRulesAccordion({ field, onFieldUpdate }: ValidationRul
       </AccordionTrigger>
       <AccordionContent className="px-4 pb-4">
         <div className="space-y-4">
-          <RequiredValidation field={field} onFieldUpdate={onFieldUpdate} />
+          {properties.includes('required') && (
+            <RequiredValidation field={field} onFieldUpdate={onFieldUpdate} />
+          )}
           
-          <PatternValidation field={field} onFieldUpdate={onFieldUpdate} />
+          {properties.includes('pattern') && (
+            <PatternValidation field={field} onFieldUpdate={onFieldUpdate} />
+          )}
           
-          <LengthValidation field={field} onFieldUpdate={onFieldUpdate} />
+          {(properties.includes('minLength') || properties.includes('maxLength')) && (
+            <LengthValidation field={field} onFieldUpdate={onFieldUpdate} />
+          )}
           
-          <ValueValidation field={field} onFieldUpdate={onFieldUpdate} />
+          {(properties.includes('min') || properties.includes('max')) && (
+            <ValueValidation field={field} onFieldUpdate={onFieldUpdate} />
+          )}
         </div>
       </AccordionContent>
     </AccordionItem>

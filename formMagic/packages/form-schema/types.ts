@@ -92,6 +92,7 @@ export interface FormSettings {
 export interface FormSchema {
   id: string;
   name: string;             // User-editable form name for hierarchy
+  type: "form";
   title: string;
   description?: string;
   fields: FormField[];

@@ -132,6 +132,7 @@ export const DEFAULT_FIELD_CONFIG: Record<FieldType, Partial<FormField>> = {
 export const DEFAULT_FORM_SCHEMA: FormSchema = {
   id: '',
   name: 'myForm',
+  type: 'form',
   title: 'Untitled Form',
   description: '',
   fields: [],
