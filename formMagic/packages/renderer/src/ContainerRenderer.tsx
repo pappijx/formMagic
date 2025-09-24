@@ -1,7 +1,13 @@
-import React from 'react';
-import { FormField, FormValues } from '@form-magic/form-schema';
-import { UseFormRegister, FieldErrors, UseFormWatch, UseFormSetValue, UseFormGetValues } from 'react-hook-form';
-import { FieldRenderer } from './FieldRenderer';
+import React from "react";
+import { FormField, FormValues } from "@form-magic/form-schema";
+import {
+  UseFormRegister,
+  FieldErrors,
+  UseFormWatch,
+  UseFormSetValue,
+  UseFormGetValues,
+} from "react-hook-form";
+import { FieldRenderer } from "./FieldRenderer";
 
 interface ContainerRendererProps {
   field: FormField;
@@ -13,31 +19,29 @@ interface ContainerRendererProps {
   style?: React.CSSProperties;
 }
 
-export function ContainerRenderer({ 
-  field, 
-  register, 
-  errors, 
-  watch, 
-  setValue, 
+export function ContainerRenderer({
+  field,
+  register,
+  errors,
+  watch,
+  setValue,
   getValues,
-  style 
+  style,
 }: ContainerRendererProps) {
   const containerStyle = {
     ...style,
-    display: 'grid',
+    display: "grid",
     gridTemplateColumns: `repeat(${field.styling?.columns || 1}, 1fr)`,
-    gap: field.styling?.gap || '1rem',
-    padding: '1rem',
-    border: '1px solid #e5e7eb',
-    borderRadius: '0.5rem',
-    backgroundColor: '#f9fafb'
+    gridTemplateRows: "auto",
+    gap: field.styling?.gap || "1rem",
+    ...field.styling,
   };
 
   return (
     <div className="container-field" style={containerStyle}>
       {/* Container Header */}
       {field.label && (
-        <div className="container-header" style={{ gridColumn: '1 / -1' }}>
+        <div className="container-header" style={{ gridColumn: "1 / -1" }}>
           <h3 className="text-lg font-semibold mb-2">{field.label}</h3>
           {field.helpText && (
             <p className="text-sm text-gray-600 mb-3">{field.helpText}</p>
@@ -60,7 +64,10 @@ export function ContainerRenderer({
 
       {/* Empty State */}
       {(!field.children || field.children.length === 0) && (
-        <div className="text-center py-4 text-gray-500 text-sm" style={{ gridColumn: '1 / -1' }}>
+        <div
+          className="text-center py-4 text-gray-500 text-sm"
+          style={{ gridColumn: "1 / -1" }}
+        >
           No fields in this container
         </div>
       )}

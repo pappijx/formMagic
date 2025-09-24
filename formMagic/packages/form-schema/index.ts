@@ -36,6 +36,7 @@ export {
   getFieldByPath,
   generateAccessKey,
   updateAllFieldAccessKeys,
+  updateAllFieldPaths,
   validateFormValues,
   isFormValid,
 } from './utils';

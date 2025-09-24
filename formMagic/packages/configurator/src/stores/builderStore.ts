@@ -12,6 +12,7 @@ import {
   reorderFieldsByPath,
   generateAccessKey,
   updateAllFieldAccessKeys,
+  updateAllFieldPaths,
   getFieldByPath,
   type FormSchema,
   type FormField,
@@ -62,7 +63,11 @@ export const useBuilderStore = create<BuilderState>()(
 
         // If form name changed, update all field accessKeys
         if (updates.name && updates.name !== currentForm.name) {
-          updatedForm = updateAllFieldAccessKeys(updatedForm);
+          const updatedFormWithKeys = updateAllFieldAccessKeys(updatedForm);
+          updatedForm = {
+            ...updatedFormWithKeys,
+            updatedAt: new Date().toISOString(),
+          };
         }
 
         set({ currentForm: updatedForm });
@@ -73,10 +78,13 @@ export const useBuilderStore = create<BuilderState>()(
         const path = index !== undefined ? [index] : [currentForm.fields.length];
         const newField = createNewField(fieldType, path, undefined, currentForm);
 
-        const updatedForm =
+        let updatedForm =
           index !== undefined
             ? addFieldToFormAtIndex(currentForm, newField, index)
             : addFieldToForm(currentForm, newField);
+
+        // Update all field paths to ensure correct positioning
+        updatedForm = updateAllFieldPaths(updatedForm);
 
         set({ currentForm: updatedForm, selectedFieldId: newField.id });
       },
@@ -108,12 +116,22 @@ export const useBuilderStore = create<BuilderState>()(
         // Check if name or isComponent is being updated (affects accessKey)
         const isNameUpdate = 'name' in updates;
         const isComponentUpdate = 'isComponent' in updates;
+        const isChildrenUpdate = 'children' in updates;
         
         let updatedForm = updateFieldByPath(currentForm, fieldPath, updates);
         
         // Regenerate all accessKeys if name or isComponent changed
         if (isNameUpdate || isComponentUpdate) {
-          updatedForm = updateAllFieldAccessKeys(updatedForm);
+          const updatedFormWithKeys = updateAllFieldAccessKeys(updatedForm);
+          updatedForm = {
+            ...updatedFormWithKeys,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+
+        // Update all field paths if children were modified
+        if (isChildrenUpdate) {
+          updatedForm = updateAllFieldPaths(updatedForm);
         }
         
         set({ currentForm: updatedForm });
@@ -159,13 +177,15 @@ export const useBuilderStore = create<BuilderState>()(
 
       reorderFields: (fromIndex: number, toIndex: number) => {
         const { currentForm } = get();
-        const updatedForm = reorderFields(currentForm, fromIndex, toIndex);
+        let updatedForm = reorderFields(currentForm, fromIndex, toIndex);
+        updatedForm = updateAllFieldPaths(updatedForm);
         set({ currentForm: updatedForm });
       },
 
       reorderFieldsByPath: (containerPath: number[], fromIndex: number, toIndex: number) => {
         const { currentForm } = get();
-        const updatedForm = reorderFieldsByPath(currentForm, containerPath, fromIndex, toIndex);
+        let updatedForm = reorderFieldsByPath(currentForm, containerPath, fromIndex, toIndex);
+        updatedForm = updateAllFieldPaths(updatedForm);
         set({ currentForm: updatedForm });
       },
 

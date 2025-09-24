@@ -26,7 +26,7 @@ function findFieldPath(fields: FormField[], targetId: string, currentPath: numbe
 
 // Create new field with default configuration
 export function createNewField(type: FieldType, path: number[] = [], parentId?: string, form?: FormSchema): FormField {
-  const defaultConfig = DEFAULT_FIELD_CONFIG[type];
+  const defaultConfig = DEFAULT_FIELD_CONFIG[type] || DEFAULT_FIELD_CONFIG.text;
   const fieldId = generateId();
   const fieldName = `field_${fieldId.slice(-4)}`;
   
@@ -287,6 +287,23 @@ export function generateAccessKey(form: FormSchema, field: FormField, parentChai
   const parentNames = componentParents.map(parent => parent.name);
   
   return [form.name, ...parentNames, field.name].join('.');
+}
+
+// Update all field paths
+export function updateAllFieldPaths(form: FormSchema): FormSchema {
+  const updatePaths = (fields: FormField[], currentPath: number[] = []): FormField[] => {
+    return fields.map((field, index) => ({
+      ...field,
+      path: [...currentPath, index],
+      children: field.children ? updatePaths(field.children, [...currentPath, index]) : undefined,
+    }));
+  };
+
+  return {
+    ...form,
+    fields: updatePaths(form.fields),
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 // Update all field access keys

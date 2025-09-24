@@ -63,8 +63,9 @@ export function FormRenderer({
   const formStyle = {
     display: "grid",
     gridTemplateColumns: `repeat(${schema.settings.styleAttribute?.columns || 1}, 1fr)`,
+    gridTemplateRows: "auto",
     gap: schema.settings.styleAttribute?.gap || "1rem",
-    padding: schema.settings.styleAttribute?.padding || "1rem",
+    ...schema.settings.styleAttribute,
   };
 
   return (

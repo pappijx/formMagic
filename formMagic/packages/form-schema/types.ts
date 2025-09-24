@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+// CSS Properties type (avoiding React dependency)
+export type CSSProperties = Record<string, string | number | undefined>;
 
 // Field Types
 export type FieldType = 

@@ -19,7 +19,7 @@ export const DEFAULT_FIELD_CONFIG: Record<FieldType, Partial<FormField>> = {
     label: 'Text Field',
     placeholder: 'Enter text...',
     required: false,
-    validation: { maxLength: 255 },
+    validation: { maxLength: { value: 255 } },
     styling: { width: 'full' },
   },
   email: {
@@ -27,7 +27,7 @@ export const DEFAULT_FIELD_CONFIG: Record<FieldType, Partial<FormField>> = {
     label: 'Email',
     placeholder: 'Enter email address...',
     required: false,
-    validation: { pattern: '^[^@]+@[^@]+\\.[^@]+$' },
+    validation: { pattern: { value: '^[^@]+@[^@]+\\.[^@]+$' } },
     styling: { width: 'full' },
   },
   password: {
@@ -35,7 +35,7 @@ export const DEFAULT_FIELD_CONFIG: Record<FieldType, Partial<FormField>> = {
     label: 'Password',
     placeholder: 'Enter password...',
     required: false,
-    validation: { minLength: 6 },
+    validation: { minLength: { value: 6 } },
     styling: { width: 'full' },
   },
   number: {
@@ -64,7 +64,7 @@ export const DEFAULT_FIELD_CONFIG: Record<FieldType, Partial<FormField>> = {
     label: 'Message',
     placeholder: 'Enter your message...',
     required: false,
-    validation: { maxLength: 1000 },
+    validation: { maxLength: { value: 1000 } },
     styling: { width: 'full' },
   },
   select: {
