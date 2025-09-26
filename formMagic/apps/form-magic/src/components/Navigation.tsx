@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { Button } from '@form-magic/ui';
+import Link from "next/link";
+import { Button } from "@form-magic/ui";
 
 export function Navigation() {
   return (
@@ -9,15 +9,15 @@ export function Navigation() {
           <Link href="/" className="text-xl font-bold text-gray-900">
             Form Magic ✨
           </Link>
-          
+
           <div className="flex items-center gap-4">
-            <Link href="/builder">
+            {/* <Link href="/builder">
               <Button variant="ghost">Builder</Button>
             </Link>
             <Link href="/examples">
               <Button variant="ghost">Examples</Button>
             </Link>
-            <Button>Get Started</Button>
+            <Button>Get Started</Button> */}
           </div>
         </div>
       </div>

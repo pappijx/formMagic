@@ -10,7 +10,6 @@ export default function PreviewPage() {
 
   const handleSubmit = (values: FormValues) => {
     console.log('Form submitted with values:', values);
-    alert('Form submitted! Check console for values.');
   };
 
   return (
@@ -30,6 +29,7 @@ export default function PreviewPage() {
             schema={currentForm}
             onSubmit={handleSubmit}
             className="max-w-none"
+            showViewportToggle={true}
           />
         </div>
 

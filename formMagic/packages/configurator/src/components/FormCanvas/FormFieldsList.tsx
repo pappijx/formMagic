@@ -8,6 +8,7 @@ interface FormFieldsListProps {
   onFieldSelect: (fieldId: string) => void;
   onFieldDelete?: (fieldId: string) => void;
   draggedItemType?: "new-field" | "existing-field" | null;
+  viewport?: 'desktop' | 'mobile';
 }
 
 export function FormFieldsList({
@@ -16,6 +17,7 @@ export function FormFieldsList({
   onFieldSelect,
   onFieldDelete,
   draggedItemType,
+  viewport = 'desktop',
 }: FormFieldsListProps) {
   return (
     <SortableContext
@@ -33,6 +35,7 @@ export function FormFieldsList({
           selectedFieldId={selectedFieldId}
           onFieldDelete={onFieldDelete}
           draggedItemType={draggedItemType}
+          viewport={viewport}
         />
       ))}
     </SortableContext>

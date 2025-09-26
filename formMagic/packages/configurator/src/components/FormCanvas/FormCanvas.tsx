@@ -10,6 +10,7 @@ interface FormCanvasProps {
   onFormSelect: () => void;
   onFieldDelete?: (fieldId: string) => void;
   draggedItemType?: 'new-field' | 'existing-field' | null;
+  viewport?: 'desktop' | 'mobile';
 }
 
 export function FormCanvas({
@@ -19,6 +20,7 @@ export function FormCanvas({
   onFormSelect,
   onFieldDelete,
   draggedItemType,
+  viewport = 'desktop',
 }: FormCanvasProps) {
   return (
     <Card className="w-fit mx-auto">
@@ -32,6 +34,7 @@ export function FormCanvas({
           onFormSelect={onFormSelect}
           onFieldDelete={onFieldDelete}
           draggedItemType={draggedItemType}
+          viewport={viewport}
         />
       </CardContent>
     </Card>

@@ -96,6 +96,7 @@ export function PropertyPanel({
             {config.accordions.layoutSettings?.available && (
               <LayoutSettingsAccordion
                 field={field}
+                form={form}
                 onFieldUpdate={onFieldUpdate}
               />
             )}

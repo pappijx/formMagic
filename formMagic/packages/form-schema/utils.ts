@@ -348,3 +348,33 @@ export function isFormValid(schema: FormSchema, values: FormValues): boolean {
   const errors = validateFormValues(schema, values);
   return Object.keys(errors).length === 0;
 }
+
+// Responsive utilities
+export const getResponsiveColumns = (
+  userColumns: number = 1, 
+  isMobile: boolean = false
+): number => {
+  return isMobile ? 1 : userColumns;
+};
+
+export const isMobileViewport = (): boolean => {
+  return typeof window !== 'undefined' && window.innerWidth <= 768;
+};
+
+// Auto-adjust field column spans when form columns change
+export const adjustFieldColumnSpans = (fields: FormField[], maxColumns: number): FormField[] => {
+  return fields.map(field => {
+    const currentSpan = field.styleAttribute?.columnSpan || 1;
+    const adjustedSpan = Math.min(currentSpan, maxColumns);
+    
+    return {
+      ...field,
+      styleAttribute: {
+        ...field.styleAttribute,
+        columnSpan: adjustedSpan as 1 | 2 | 3,
+      },
+      // Recursively adjust children if it's a container
+      children: field.children ? adjustFieldColumnSpans(field.children, maxColumns) : field.children,
+    };
+  });
+};

@@ -1,6 +1,7 @@
 import type { FormField } from "@form-magic/form-schema";
 import { FieldLabel } from "./FieldLabel";
 import { FieldError } from "./FieldError";
+import { useViewport } from "../../ViewportContext";
 
 interface FieldWrapperProps {
   field: FormField;
@@ -9,10 +10,14 @@ interface FieldWrapperProps {
 }
 
 export function FieldWrapper({ field, fieldError, children }: FieldWrapperProps) {
+  const { viewport } = useViewport();
   const { columnSpan, ...otherStyles } = field.styleAttribute || {};
   
+  // Force span 1 on mobile, use user setting on desktop
+  const responsiveColumnSpan = viewport === 'mobile' ? 1 : (columnSpan || 1);
+  
   const fieldStyle = {
-    gridColumn: columnSpan ? `span ${columnSpan}` : "span 1",
+    gridColumn: `span ${responsiveColumnSpan}`,
     ...otherStyles,
   };
 

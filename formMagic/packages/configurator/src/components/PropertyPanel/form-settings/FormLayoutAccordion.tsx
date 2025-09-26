@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@form-magic/ui";
 import type { FormSchema } from "@form-magic/form-schema";
+import { adjustFieldColumnSpans } from "@form-magic/form-schema";
 
 interface FormLayoutAccordionProps {
   form: FormSchema;
@@ -43,7 +44,14 @@ export function FormLayoutAccordion({ form, onFormUpdate }: FormLayoutAccordionP
                         columns: cols as 1 | 2 | 3,
                       },
                     };
-                    onFormUpdate({ settings: updatedSettings });
+                    
+                    // Auto-adjust field column spans when form columns change
+                    const adjustedFields = adjustFieldColumnSpans(form.fields, cols);
+                    
+                    onFormUpdate({ 
+                      settings: updatedSettings,
+                      fields: adjustedFields 
+                    });
                   }}
                   className="text-xs h-auto py-2"
                 >

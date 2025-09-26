@@ -9,6 +9,7 @@ import {
 } from "react-hook-form";
 import { ContainerRenderer } from "../ContainerRenderer";
 import { FieldWrapper } from "./components";
+import { useViewport } from "../ViewportContext";
 import {
   TextInput,
   NumberInput,
@@ -36,6 +37,7 @@ export function FieldRenderer({
   setValue,
   getValues,
 }: FieldRendererProps) {
+  const { viewport } = useViewport();
   const fieldError = getNestedError(errors, field.accessKey);
   const fieldValue = watch(field.accessKey);
   const registerOptions = getRegisterOptions(field);
@@ -43,9 +45,10 @@ export function FieldRenderer({
   // Container fields have special rendering
   if (field.type === "container") {
     const { columnSpan, ...otherStyles } = field.styleAttribute || {};
+    const isMobile = viewport === 'mobile';
     
     const fieldStyle = {
-      gridColumn: columnSpan ? `span ${columnSpan}` : "span 1",
+      gridColumn: isMobile ? "span 1" : (columnSpan ? `span ${columnSpan}` : "span 1"),
       ...otherStyles,
     };
 
@@ -58,6 +61,7 @@ export function FieldRenderer({
         setValue={setValue}
         getValues={getValues}
         style={fieldStyle}
+        viewport={viewport}
       />
     );
   }

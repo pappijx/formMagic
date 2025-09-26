@@ -6,20 +6,25 @@ import {
   Input,
   Label,
 } from "@form-magic/ui";
-import type { FormField } from "@form-magic/form-schema";
+import type { FormField, FormSchema } from "@form-magic/form-schema";
 import { FIELD_TYPE_CONFIG } from "../../config/fieldTypeConfig";
 
 interface LayoutSettingsAccordionProps {
   field: FormField;
+  form: FormSchema;
   onFieldUpdate: (updates: Partial<FormField>) => void;
 }
 
-export function LayoutSettingsAccordion({ field, onFieldUpdate }: LayoutSettingsAccordionProps) {
+export function LayoutSettingsAccordion({ field, form, onFieldUpdate }: LayoutSettingsAccordionProps) {
   const config = FIELD_TYPE_CONFIG[field.type]?.accordions.layoutSettings;
   
   if (!config?.available) return null;
 
   const { properties } = config;
+  
+  // Get max columns from form settings
+  const maxColumns = form.settings.styleAttribute?.columns || 1;
+  const availableColumnSpans = Array.from({ length: maxColumns }, (_, i) => i + 1);
 
   return (
     <AccordionItem value="layout" className="border rounded-lg last:border-b">
@@ -34,7 +39,7 @@ export function LayoutSettingsAccordion({ field, onFieldUpdate }: LayoutSettings
             <div>
               <Label className="text-xs font-medium text-gray-600">Column Span</Label>
               <div className="grid grid-cols-3 gap-2 mt-2">
-                {[1, 2, 3].map((span) => (
+                {availableColumnSpans.map((span) => (
                   <Button
                     key={span}
                     variant={field.styleAttribute?.columnSpan === span ? "default" : "outline"}

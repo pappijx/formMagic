@@ -29,6 +29,17 @@ export function FormPropertiesAccordion({ form, onFormUpdate }: FormPropertiesAc
       <AccordionContent className="px-4 pb-4">
         <div className="space-y-4">
           <div>
+            <Label htmlFor="form-name" className="text-xs font-medium text-gray-600">Form Name</Label>
+            <Input
+              id="form-name"
+              value={form.name}
+              onChange={(e) => onFormUpdate({ name: e.target.value })}
+              placeholder="Enter form name"
+              className="mt-1"
+            />
+          </div>
+
+          <div>
             <Label htmlFor="form-title" className="text-xs font-medium text-gray-600">Form Title</Label>
             <Input
               id="form-title"

@@ -17,6 +17,7 @@ interface ContainerRendererProps {
   setValue: UseFormSetValue<FormValues>;
   getValues: UseFormGetValues<FormValues>;
   style?: React.CSSProperties;
+  viewport?: 'desktop' | 'mobile';
 }
 
 export function ContainerRenderer({
@@ -27,14 +28,18 @@ export function ContainerRenderer({
   setValue,
   getValues,
   style,
+  viewport = 'desktop',
 }: ContainerRendererProps) {
+  const isMobile = viewport === 'mobile';
+  const containerColumns = isMobile ? 1 : (field.styling?.columns || 1);
+  
   const containerStyle = {
-    ...style,
     display: "grid",
-    gridTemplateColumns: `repeat(${field.styling?.columns || 1}, 1fr)`,
+    gridTemplateColumns: `repeat(${containerColumns}, 1fr)`,
     gridTemplateRows: "auto",
     gap: field.styling?.gap || "1rem",
     ...field.styling,
+    ...style, // Apply the incoming style (including columnSpan) last
   };
 
   return (

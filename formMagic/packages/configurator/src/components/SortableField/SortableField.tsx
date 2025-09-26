@@ -14,6 +14,7 @@ interface SortableFieldProps {
   selectedFieldId?: string | null;
   onFieldDelete?: (fieldId: string) => void;
   draggedItemType?: 'new-field' | 'existing-field' | null;
+  viewport?: 'desktop' | 'mobile';
 }
 
 export function SortableField({ 
@@ -24,7 +25,8 @@ export function SortableField({
   onFieldSelect,
   selectedFieldId,
   onFieldDelete,
-  draggedItemType
+  draggedItemType,
+  viewport = 'desktop'
 }: SortableFieldProps) {
   const {
     attributes,
@@ -49,7 +51,7 @@ export function SortableField({
   return (
     <div
       ref={setNodeRef}
-      style={{ ...style, ...getFieldStyles(field) }}
+      style={{ ...style, ...getFieldStyles(field, viewport) }}
       className={`
         relative group
         ${isDragging ? 'opacity-0' : ''}

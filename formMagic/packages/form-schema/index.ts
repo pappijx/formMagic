@@ -39,6 +39,9 @@ export {
   updateAllFieldPaths,
   validateFormValues,
   isFormValid,
+  getResponsiveColumns,
+  isMobileViewport,
+  adjustFieldColumnSpans,
 } from './utils';
 
 // Export flat validation utilities

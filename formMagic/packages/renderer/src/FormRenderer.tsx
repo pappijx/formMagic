@@ -1,18 +1,23 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   FormSchema,
   FormValues,
   validateFormFlat,
+  getResponsiveColumns,
 } from "@form-magic/form-schema";
 import { useForm } from "react-hook-form";
 import { FieldRenderer } from "./FieldRenderer";
 import { Button } from "@form-magic/ui";
+import { ViewportToggle } from "./ViewportToggle";
+import { ViewportProvider } from "./ViewportContext";
+import { SubmissionPopover } from "./SubmissionPopover";
 
 interface FormRendererProps {
   schema: FormSchema;
   onSubmit: (values: FormValues) => void;
   defaultValues?: FormValues;
   className?: string;
+  showViewportToggle?: boolean;
 }
 
 export function FormRenderer({
@@ -20,7 +25,11 @@ export function FormRenderer({
   onSubmit,
   defaultValues = {},
   className = "",
+  showViewportToggle = true,
 }: FormRendererProps) {
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const [submissionData, setSubmissionData] = useState<FormValues | null>(null);
+  const [isHighlighted, setIsHighlighted] = useState(false);
   const {
     register,
     handleSubmit,
@@ -60,20 +69,41 @@ export function FormRenderer({
     },
   });
 
+  const handleFormSubmit = (values: FormValues) => {
+    setSubmissionData(values);
+    setIsHighlighted(true);
+    onSubmit(values);
+  };
+
   const formStyle = {
     display: "grid",
-    gridTemplateColumns: `repeat(${schema.settings.styleAttribute?.columns || 1}, 1fr)`,
+    gridTemplateColumns: `repeat(${getResponsiveColumns(
+      schema.settings.styleAttribute?.columns || 1,
+      viewport === 'mobile'
+    )}, 1fr)`,
     gridTemplateRows: "auto",
     gap: schema.settings.styleAttribute?.gap || "1rem",
     ...schema.settings.styleAttribute,
   };
 
+  const containerStyle = viewport === 'mobile' 
+    ? { maxWidth: '375px', margin: '0 auto' }
+    : { maxWidth: '100%' };
+
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className={`form-renderer ${className}`}
-      style={formStyle}
-    >
+    <ViewportProvider viewport={viewport}>
+      <div style={containerStyle}>
+        {showViewportToggle && (
+          <div className="mb-4 flex justify-center">
+            <ViewportToggle viewport={viewport} onViewportChange={setViewport} />
+          </div>
+        )}
+        
+        <form
+          onSubmit={handleSubmit(handleFormSubmit)}
+          className={`form-renderer ${className}`}
+          style={formStyle}
+        >
       {/* Form Title */}
       {schema.title && (
         <div className="form-header" style={{ gridColumn: "1 / -1" }}>
@@ -103,6 +133,14 @@ export function FormRenderer({
           {isSubmitting ? "Submitting..." : "Submit"}
         </Button>
       </div>
-    </form>
+      </form>
+      
+      <SubmissionPopover
+        submissionData={submissionData}
+        isHighlighted={isHighlighted}
+        onClose={() => setIsHighlighted(false)}
+      />
+    </div>
+    </ViewportProvider>
   );
 }

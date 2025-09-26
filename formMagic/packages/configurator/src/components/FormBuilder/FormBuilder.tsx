@@ -39,6 +39,7 @@ const FIELD_TYPES = [
 
 export function FormBuilder() {
   const [showJsonModal, setShowJsonModal] = useState(false);
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [activeField, setActiveField] = useState<{
     type: FieldType;
     label: string;
@@ -234,6 +235,8 @@ export function FormBuilder() {
             setShowJsonModal={setShowJsonModal}
             saveToLocalStorage={saveToLocalStorage}
             resetForm={resetForm}
+            viewport={viewport}
+            onViewportChange={setViewport}
           />
 
           <div className="flex-1 p-4 overflow-auto">
@@ -244,6 +247,7 @@ export function FormBuilder() {
               onFormSelect={() => setSelectedField(null)}
               onFieldDelete={removeField}
               draggedItemType={draggedItemType}
+              viewport={viewport}
             />
           </div>
         </div>
