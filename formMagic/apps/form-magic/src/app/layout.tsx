@@ -87,7 +87,7 @@ export const metadata: Metadata = {
         url: "/formMagic_logo.webp",
         width: 1200,
         height: 630,
-        alt: `Form Magic - Drag & Drop Form Builder`,
+        alt: `Form Magic`,
       },
     ],
     locale: "en_US",
@@ -97,7 +97,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Form Magic - Drag & Drop Form Builder",
     description: "Build beautiful forms with drag-and-drop simplicity",
-    images: ["/logo.webp"],
+    images: ["/formMagic_logo.webp"],
     creator: "@ayushpapnai",
   },
 };
