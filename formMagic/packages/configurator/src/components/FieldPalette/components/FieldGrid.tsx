@@ -10,7 +10,7 @@ export function FieldGrid({ fields, searchTerm }: FieldGridProps) {
   return (
     <>
       <div
-        className="grid grid-cols-2 gap-2"
+        className="grid grid-cols-2 gap-2 overflow-x-hidden"
         onDragStart={(e) => e.preventDefault()}
       >
         {fields.map((field) => (

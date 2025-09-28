@@ -7,7 +7,11 @@ interface DraggableFieldProps {
   icon: string;
 }
 
-export function DraggableField({ fieldType, label, icon }: DraggableFieldProps) {
+export function DraggableField({
+  fieldType,
+  label,
+  icon,
+}: DraggableFieldProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: `palette-${fieldType}`,
@@ -19,7 +23,7 @@ export function DraggableField({ fieldType, label, icon }: DraggableFieldProps) 
 
   const style = transform
     ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+        transform: `translate3d(0px, ${transform.y}px, 0)`,
       }
     : undefined;
 

@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { FormRenderer } from '@form-magic/renderer';
-import { FormValues } from '@form-magic/form-schema';
-import { useBuilderStore } from '@form-magic/configurator';
+import React from "react";
+import { FormRenderer } from "@form-magic/renderer";
+import { FormValues } from "@form-magic/form-schema";
+import { useBuilderStore } from "@form-magic/configurator";
 
 export default function PreviewPage() {
   const { currentForm } = useBuilderStore();
 
   const handleSubmit = (values: FormValues) => {
-    console.log('Form submitted with values:', values);
+    console.log("Form submitted with values:", values);
   };
 
   return (
@@ -17,21 +17,20 @@ export default function PreviewPage() {
       <div className="max-w-4xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Form Preview</h1>
+          <h1 className="text-xl font-bold text-gray-900 mb-2">Form Preview</h1>
           <p className="text-gray-600">
             This is how your form will look to end users
           </p>
         </div>
 
         {/* Form Renderer */}
-        <div className="bg-white rounded-lg shadow-sm border p-6">
-          <FormRenderer
-            schema={currentForm}
-            onSubmit={handleSubmit}
-            className="max-w-none"
-            showViewportToggle={true}
-          />
-        </div>
+
+        <FormRenderer
+          schema={currentForm}
+          onSubmit={handleSubmit}
+          className="max-w-none"
+          showViewportToggle={true}
+        />
 
         {/* Back to Builder */}
         <div className="mt-8 text-center">

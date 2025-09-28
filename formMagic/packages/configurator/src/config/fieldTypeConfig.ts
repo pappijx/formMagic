@@ -25,306 +25,312 @@ export const FIELD_TYPE_CONFIG: ConfigMap = {
     accordions: {
       formProperties: {
         available: true,
-        properties: ['title', 'description']
+        properties: ["title", "description"],
       },
       formLayout: {
         available: true,
-        properties: ['columns', 'fieldGap']
-      }
-    }
+        properties: ["columns", "fieldGap"],
+      },
+    },
   },
-  
+
   text: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'minLength', 'maxLength', 'pattern', 'customValidation']
+        properties: [
+          "required",
+          "minLength",
+          "maxLength",
+          "pattern",
+          "customValidation",
+        ],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   email: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   password: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'minLength', 'maxLength', 'customValidation']
+        properties: ["required", "minLength", "maxLength", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   number: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'min', 'max', 'customValidation']
+        properties: ["required", "min", "max", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   textarea: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'minLength', 'maxLength', 'customValidation']
+        properties: ["required", "minLength", "maxLength", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   select: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: true,
-        properties: ['fieldOptions']
-      }
-    }
+        properties: ["fieldOptions"],
+      },
+    },
   },
 
   radio: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'helpText', 'required']
+        properties: ["label", "name", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: true,
-        properties: ['fieldOptions', 'orientation']
-      }
-    }
+        properties: ["fieldOptions", "orientation"],
+      },
+    },
   },
 
   checkbox: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'helpText', 'required']
+        properties: ["label", "name", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: true,
-        properties: ['fieldOptions', 'orientation']
-      }
-    }
+        properties: ["fieldOptions", "orientation"],
+      },
+    },
   },
 
   date: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'helpText', 'required']
+        properties: ["label", "name", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   file: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'helpText', 'required']
+        properties: ["label", "name", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   tel: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'pattern', 'customValidation']
+        properties: ["required", "pattern", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   url: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'placeholder', 'helpText', 'required']
+        properties: ["label", "name", "placeholder", "helpText"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   time: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'name', 'helpText', 'required']
+        properties: ["label", "name", "helpText", "required"],
       },
       validationRules: {
         available: true,
-        properties: ['required', 'customValidation']
+        properties: ["required", "customValidation"],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan']
+        properties: ["columnSpan"],
       },
       componentTuning: {
         available: false,
-        properties: []
-      }
-    }
+        properties: [],
+      },
+    },
   },
 
   container: {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ['label', 'helpText']
+        properties: ["label", "helpText"],
       },
       validationRules: {
         available: false,
-        properties: []
+        properties: [],
       },
       layoutSettings: {
         available: true,
-        properties: ['columnSpan', 'containerColumns', 'fieldGap']
+        properties: ["columnSpan", "containerColumns", "fieldGap"],
       },
       componentTuning: {
         available: true,
-        properties: ['containerSettings']
-      }
-    }
-  }
+        properties: ["containerSettings"],
+      },
+    },
+  },
 };

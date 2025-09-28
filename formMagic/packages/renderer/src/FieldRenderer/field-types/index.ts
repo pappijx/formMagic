@@ -1,6 +1,9 @@
-export { TextInput } from './TextInput';
-export { NumberInput } from './NumberInput';
-export { TextareaInput } from './TextareaInput';
-export { SelectInput } from './SelectInput';
-export { RadioInput } from './RadioInput';
-export { CheckboxInput } from './CheckboxInput';
+export { TextInput } from "./TextInput";
+export { NumberInput } from "./NumberInput";
+export { TextareaInput } from "./TextareaInput";
+export { SelectInput } from "./SelectInput";
+export { RadioInput } from "./RadioInput";
+export { CheckboxInput } from "./CheckboxInput";
+export { DateInput } from "./DateInput";
+export { TimeInput } from "./TimeInput";
+export { FileInput } from "./FileInput";

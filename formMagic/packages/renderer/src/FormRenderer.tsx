@@ -27,7 +27,7 @@ export function FormRenderer({
   className = "",
   showViewportToggle = true,
 }: FormRendererProps) {
-  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [submissionData, setSubmissionData] = useState<FormValues | null>(null);
   const [isHighlighted, setIsHighlighted] = useState(false);
   const {
@@ -79,68 +79,72 @@ export function FormRenderer({
     display: "grid",
     gridTemplateColumns: `repeat(${getResponsiveColumns(
       schema.settings.styleAttribute?.columns || 1,
-      viewport === 'mobile'
+      viewport === "mobile"
     )}, 1fr)`,
     gridTemplateRows: "auto",
     gap: schema.settings.styleAttribute?.gap || "1rem",
     ...schema.settings.styleAttribute,
   };
 
-  const containerStyle = viewport === 'mobile' 
-    ? { maxWidth: '375px', margin: '0 auto' }
-    : { maxWidth: '100%' };
+  const containerStyle =
+    viewport === "mobile"
+      ? { maxWidth: "375px", margin: "0 auto" }
+      : { maxWidth: "100%" };
 
   return (
     <ViewportProvider viewport={viewport}>
       <div style={containerStyle}>
         {showViewportToggle && (
           <div className="mb-4 flex justify-center">
-            <ViewportToggle viewport={viewport} onViewportChange={setViewport} />
+            <ViewportToggle
+              viewport={viewport}
+              onViewportChange={setViewport}
+            />
           </div>
         )}
-        
-        <form
-          onSubmit={handleSubmit(handleFormSubmit)}
-          className={`form-renderer ${className}`}
-          style={formStyle}
-        >
-      {/* Form Title */}
-      {schema.title && (
-        <div className="form-header" style={{ gridColumn: "1 / -1" }}>
-          <h1 className="text-2xl font-bold mb-2">{schema.title}</h1>
-          {schema.description && (
-            <p className="text-gray-600 mb-4">{schema.description}</p>
-          )}
+        <div className="bg-white rounded-lg shadow-sm border p-6 h-[60vh] overflow-auto">
+          <form
+            onSubmit={handleSubmit(handleFormSubmit)}
+            className={`form-renderer ${className}`}
+            style={formStyle}
+          >
+            {/* Form Title */}
+            {schema.title && (
+              <div className="form-header" style={{ gridColumn: "1 / -1" }}>
+                <h1 className="text-2xl font-bold mb-2">{schema.title}</h1>
+                {schema.description && (
+                  <p className="text-gray-600 mb-4">{schema.description}</p>
+                )}
+              </div>
+            )}
+
+            {/* Render Fields */}
+            {schema.fields.map((field) => (
+              <FieldRenderer
+                key={field.id}
+                field={field}
+                register={register}
+                errors={errors}
+                watch={watch}
+                setValue={setValue}
+                getValues={getValues}
+              />
+            ))}
+
+            {/* Submit Button */}
+            <div className="form-actions" style={{ gridColumn: "1 / -1" }}>
+              <Button type="submit" disabled={isSubmitting} className="w-full">
+                {isSubmitting ? "Submitting..." : "Submit"}
+              </Button>
+            </div>
+          </form>
         </div>
-      )}
-
-      {/* Render Fields */}
-      {schema.fields.map((field) => (
-        <FieldRenderer
-          key={field.id}
-          field={field}
-          register={register}
-          errors={errors}
-          watch={watch}
-          setValue={setValue}
-          getValues={getValues}
+        <SubmissionPopover
+          submissionData={submissionData}
+          isHighlighted={isHighlighted}
+          onClose={() => setIsHighlighted(false)}
         />
-      ))}
-
-      {/* Submit Button */}
-      <div className="form-actions" style={{ gridColumn: "1 / -1" }}>
-        <Button type="submit" disabled={isSubmitting} className="w-full">
-          {isSubmitting ? "Submitting..." : "Submit"}
-        </Button>
       </div>
-      </form>
-      
-      <SubmissionPopover
-        submissionData={submissionData}
-        isHighlighted={isHighlighted}
-        onClose={() => setIsHighlighted(false)}
-      />
-    </div>
     </ViewportProvider>
   );
 }

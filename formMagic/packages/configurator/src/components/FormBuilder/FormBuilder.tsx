@@ -39,7 +39,7 @@ const FIELD_TYPES = [
 
 export function FormBuilder() {
   const [showJsonModal, setShowJsonModal] = useState(false);
-  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [activeField, setActiveField] = useState<{
     type: FieldType;
     label: string;
@@ -111,7 +111,10 @@ export function FormBuilder() {
       setDraggedItemType("new-field");
     } else {
       // Dragging existing field for rearrangement
-      const draggedFieldData = findFieldById(currentForm.fields, active.id.toString());
+      const draggedFieldData = findFieldById(
+        currentForm.fields,
+        active.id.toString()
+      );
       setDraggedField(draggedFieldData);
       setDraggedItemType("existing-field");
     }
@@ -175,13 +178,20 @@ export function FormBuilder() {
         const activePath = active.data.current?.path as number[] | undefined;
         const overPath = over.data.current?.path as number[] | undefined;
 
-        if (activePath && overPath && activePath.length > 0 && overPath.length > 0) {
+        if (
+          activePath &&
+          overPath &&
+          activePath.length > 0 &&
+          overPath.length > 0
+        ) {
           // Both items are in containers, use path-based reordering
           const activeParentPath = activePath.slice(0, -1);
           const overParentPath = overPath.slice(0, -1);
 
           // Check if they're in the same container
-          if (JSON.stringify(activeParentPath) === JSON.stringify(overParentPath)) {
+          if (
+            JSON.stringify(activeParentPath) === JSON.stringify(overParentPath)
+          ) {
             const parentPath = activeParentPath;
             const fromIndex = activePath[activePath.length - 1];
             const toIndex = overPath[overPath.length - 1];
@@ -224,13 +234,13 @@ export function FormBuilder() {
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <FormBuilderLeftPanel 
+        <FormBuilderLeftPanel
           leftPanelCollapsed={leftPanelCollapsed}
           setLeftPanelCollapsed={setLeftPanelCollapsed}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
-          <FormBuilderHeader 
+          <FormBuilderHeader
             currentForm={currentForm}
             setShowJsonModal={setShowJsonModal}
             saveToLocalStorage={saveToLocalStorage}
@@ -252,7 +262,7 @@ export function FormBuilder() {
           </div>
         </div>
 
-        <FormBuilderRightPanel 
+        <FormBuilderRightPanel
           rightPanelCollapsed={rightPanelCollapsed}
           setRightPanelCollapsed={setRightPanelCollapsed}
           selectedField={selectedField}
@@ -266,9 +276,15 @@ export function FormBuilder() {
           {draggedField && draggedItemType === "existing-field" ? (
             <div className="bg-white border border-blue-500 rounded-lg p-3 shadow-lg opacity-90">
               <div className="flex items-center space-x-2">
-                <span className="text-lg">{FIELD_TYPES.find(f => f.type === draggedField.type)?.icon || "📄"}</span>
+                <span className="text-lg">
+                  {FIELD_TYPES.find((f) => f.type === draggedField.type)
+                    ?.icon || "📄"}
+                </span>
                 <span className="text-sm font-medium text-gray-900">
-                  {draggedField.label || draggedField.name || FIELD_TYPES.find(f => f.type === draggedField.type)?.label}
+                  {draggedField.label ||
+                    draggedField.name ||
+                    FIELD_TYPES.find((f) => f.type === draggedField.type)
+                      ?.label}
                 </span>
               </div>
             </div>

@@ -6,9 +6,9 @@ interface FormBuilderLeftPanelProps {
   setLeftPanelCollapsed: (collapsed: boolean) => void;
 }
 
-export function FormBuilderLeftPanel({ 
-  leftPanelCollapsed, 
-  setLeftPanelCollapsed 
+export function FormBuilderLeftPanel({
+  leftPanelCollapsed,
+  setLeftPanelCollapsed,
 }: FormBuilderLeftPanelProps) {
   return (
     <div
@@ -28,7 +28,7 @@ export function FormBuilderLeftPanel({
         </Button>
       </div>
       {!leftPanelCollapsed && (
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <FieldPalette />
         </div>
       )}
