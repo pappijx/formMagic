@@ -317,7 +317,7 @@ export const FIELD_TYPE_CONFIG: ConfigMap = {
     accordions: {
       basicProperties: {
         available: true,
-        properties: ["label", "helpText"],
+        properties: ["label", "helpText", "name"],
       },
       validationRules: {
         available: false,

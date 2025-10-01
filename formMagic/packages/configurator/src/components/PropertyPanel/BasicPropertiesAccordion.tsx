@@ -14,9 +14,12 @@ interface BasicPropertiesAccordionProps {
   onFieldUpdate: (updates: Partial<FormField>) => void;
 }
 
-export function BasicPropertiesAccordion({ field, onFieldUpdate }: BasicPropertiesAccordionProps) {
+export function BasicPropertiesAccordion({
+  field,
+  onFieldUpdate,
+}: BasicPropertiesAccordionProps) {
   const config = FIELD_TYPE_CONFIG[field.type]?.accordions.basicProperties;
-  
+
   if (!config?.available) return null;
 
   const { properties } = config;
@@ -30,9 +33,14 @@ export function BasicPropertiesAccordion({ field, onFieldUpdate }: BasicProperti
       </AccordionTrigger>
       <AccordionContent className="px-4 pb-4">
         <div className="space-y-4">
-          {properties.includes('label') && (
+          {properties.includes("label") && (
             <div>
-              <Label htmlFor="field-label" className="text-xs font-medium text-gray-600">Label</Label>
+              <Label
+                htmlFor="field-label"
+                className="text-xs font-medium text-gray-600"
+              >
+                Label
+              </Label>
               <Input
                 id="field-label"
                 value={field.label}
@@ -43,9 +51,14 @@ export function BasicPropertiesAccordion({ field, onFieldUpdate }: BasicProperti
             </div>
           )}
 
-          {properties.includes('name') && (
+          {properties.includes("name") && (
             <div>
-              <Label htmlFor="field-name" className="text-xs font-medium text-gray-600">Field Name</Label>
+              <Label
+                htmlFor="field-name"
+                className="text-xs font-medium text-gray-600"
+              >
+                Field Name
+              </Label>
               <Input
                 id="field-name"
                 value={field.name}
@@ -59,9 +72,14 @@ export function BasicPropertiesAccordion({ field, onFieldUpdate }: BasicProperti
             </div>
           )}
 
-          {properties.includes('placeholder') && (
+          {properties.includes("placeholder") && (
             <div>
-              <Label htmlFor="field-placeholder" className="text-xs font-medium text-gray-600">Placeholder</Label>
+              <Label
+                htmlFor="field-placeholder"
+                className="text-xs font-medium text-gray-600"
+              >
+                Placeholder
+              </Label>
               <Input
                 id="field-placeholder"
                 value={field.placeholder || ""}
@@ -72,9 +90,14 @@ export function BasicPropertiesAccordion({ field, onFieldUpdate }: BasicProperti
             </div>
           )}
 
-          {properties.includes('helpText') && (
+          {properties.includes("helpText") && (
             <div>
-              <Label htmlFor="field-description" className="text-xs font-medium text-gray-600">Help Text</Label>
+              <Label
+                htmlFor="field-description"
+                className="text-xs font-medium text-gray-600"
+              >
+                Help Text
+              </Label>
               <Textarea
                 id="field-description"
                 value={field.helpText || ""}
@@ -83,21 +106,6 @@ export function BasicPropertiesAccordion({ field, onFieldUpdate }: BasicProperti
                 rows={2}
                 className="mt-1"
               />
-            </div>
-          )}
-
-          {properties.includes('required') && (
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                id="field-required"
-                checked={field.required || false}
-                onChange={(e) => onFieldUpdate({ required: e.target.checked })}
-                className="rounded"
-              />
-              <Label htmlFor="field-required" className="text-xs font-medium text-gray-600">
-                Required field
-              </Label>
             </div>
           )}
         </div>
